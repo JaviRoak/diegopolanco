@@ -244,46 +244,147 @@ $(function () {
     });
   }
 
-  // Saltar lejos: pasar todas las hojas intermedias rápido, una tras otra,
-  // en vez de voltear una sola hoja hasta el destino.
-  let flipTarget = null;
+  // Saltar lejos: un abanico de hojas pasa sobre el lomo, varias a la vez,
+  // mientras el libro salta directo al destino por debajo.
+  let riffling = false;
   function currentStopIndex() {
     const view = book.turn('view');
     return stops.findIndex(function (page) { return view.includes(page); });
   }
-  function flipStep() {
-    const from = currentStopIndex();
-    const to = stops.indexOf(flipTarget);
-    if (from === -1 || to === -1 || from === to) {
-      flipTarget = null;
-      book.turn('options', { duration: transitionDuration });
-      return;
+  // Miniaturas livianas para las hojas del abanico (las originales pesan demasiado).
+  function pageSrc(page) {
+    return 'PORTFOLIO_PDF/mini/pagina-' + String(page).padStart(2, '0') + '.jpg';
+  }
+  const riffleThumbs = [];
+  function preloadThumbs() {
+    for (let page = 1; page <= totalPages; page++) {
+      const thumb = new Image();
+      thumb.decoding = 'async';
+      thumb.src = pageSrc(page);
+      if (thumb.decode) thumb.decode().catch(function () {});
+      riffleThumbs.push(thumb);
     }
-    const remaining = Math.abs(to - from);
-    // Más rápido mientras más hojas faltan; la última va a velocidad normal.
-    const duration = remaining === 1 ? Math.min(transitionDuration, 550) : Math.max(140, Math.min(260, 1500 / remaining));
-    book.turn('options', { duration: transitionDuration ? duration : 0 });
-    book.turn('page', stops[from + Math.sign(to - from)]);
+  }
+  if ('requestIdleCallback' in window) window.requestIdleCallback(preloadThumbs, { timeout: 3000 });
+  else window.setTimeout(preloadThumbs, 1500);
+  function makeFace(page, back) {
+    const face = document.createElement('div');
+    face.className = 'riffle-face' + (back ? ' riffle-face--back' : '');
+    if (page > 0 && page <= totalPages) {
+      const img = document.createElement('img');
+      img.src = pageSrc(page);
+      img.alt = '';
+      img.draggable = false;
+      face.appendChild(img);
+    }
+    return face;
+  }
+  function riffleTo(page) {
+    const fromView = book.turn('view');
+    const toView = book.turn('view', page);
+    const forward = page > Math.max.apply(null, fromView);
+    const double = book.turn('display') === 'double';
+    const distance = Math.abs(stops.indexOf(page) - currentStopIndex());
+    const count = Math.min(9, Math.max(3, distance));
+
+    const stageRect = stage.getBoundingClientRect();
+    const bookRect = book[0].getBoundingClientRect();
+    const pageWidth = double ? bookRect.width / 2 : bookRect.width;
+    const spineX = double ? bookRect.width / 2 : 0;
+
+    const layer = document.createElement('div');
+    layer.className = 'riffle';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.left = (bookRect.left - stageRect.left) + 'px';
+    layer.style.top = (bookRect.top - stageRect.top) + 'px';
+    layer.style.width = bookRect.width + 'px';
+    layer.style.height = bookRect.height + 'px';
+
+    // Hoja fija donde van a caer las demás (lo que se veía antes del salto).
+    const landingPage = double ? (forward ? fromView[0] : fromView[1]) : (forward ? 0 : fromView[0] || fromView[1]);
+    function addBase(basePage, left) {
+      if (!basePage) return;
+      const base = makeFace(basePage, false);
+      base.classList.add('riffle-base');
+      base.style.left = left + 'px';
+      base.style.width = pageWidth + 'px';
+      base.style.transform = 'translateZ(' + (-(count + 2) * 0.6) + 'px)';
+      layer.appendChild(base);
+    }
+    addBase(landingPage, double ? (forward ? 0 : spineX) : 0);
+    // Y la página de destino del otro lado, que queda a la vista cuando se van las hojas.
+    const revealPage = double ? (forward ? toView[1] : toView[0]) : (forward ? toView[0] || toView[1] : 0);
+    addBase(revealPage, double ? (forward ? spineX : 0) : 0);
+
+    // Páginas intermedias para que se alcance a ver el contenido al pasar.
+    const visible = fromView.concat(toView).filter(Boolean);
+    const lo = Math.min.apply(null, visible);
+    const hi = Math.max.apply(null, visible);
+    function between(t) { return Math.round(lo + (hi - lo) * t); }
+
+    const total = 820;
+    const each = 520;
+    const gap = (total - each) / Math.max(1, count - 1);
+    for (let i = 0; i < count; i++) {
+      const sheet = document.createElement('div');
+      sheet.className = 'riffle-sheet';
+      sheet.style.left = spineX + 'px';
+      sheet.style.width = pageWidth + 'px';
+      const first = i === 0;
+      const last = i === count - 1;
+      let front;
+      let back;
+      if (forward) {
+        front = first ? (double ? fromView[1] : fromView[0] || fromView[1]) : between(i / count);
+        back = last ? (double ? toView[0] : 0) : between((i + 0.5) / count);
+      } else {
+        back = first ? fromView[0] : between(1 - i / count);
+        front = last ? (double ? toView[1] : toView[0] || toView[1]) : between(1 - (i + 0.5) / count);
+      }
+      sheet.appendChild(makeFace(front, false));
+      sheet.appendChild(makeFace(back, true));
+      const z = (count - i) * 0.6;
+      const startAngle = forward ? 0 : -180;
+      const endAngle = forward ? -180 : 0;
+      const zSign = forward ? 1 : -1;
+      sheet.animate([
+        { transform: 'rotateY(' + startAngle + 'deg) translateZ(' + zSign * z + 'px)' },
+        { transform: 'rotateY(' + endAngle + 'deg) translateZ(' + zSign * z + 'px)' }
+      ], { duration: each, delay: i * gap, easing: 'cubic-bezier(0.45, 0.05, 0.3, 1)', fill: 'both' });
+      layer.appendChild(sheet);
+    }
+    stage.appendChild(layer);
+    // El abanico dibuja todo; el libro real se esconde mientras tanto.
+    book[0].style.visibility = 'hidden';
+
+    // Al terminar, el libro salta al destino sin animación, oculto bajo el abanico
+    // (que ya muestra el resultado final), y luego el abanico se desvanece.
+    riffling = true;
+    window.setTimeout(function () {
+      book.turn('options', { duration: 0 });
+      book.turn('page', page);
+      book.turn('options', { duration: transitionDuration });
+      book[0].style.visibility = '';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          layer.classList.add('is-done');
+          window.setTimeout(function () {
+            layer.remove();
+            riffling = false;
+          }, 140);
+        });
+      });
+    }, total + 30);
   }
   function flipTo(page) {
+    if (riffling) return;
     const distance = Math.abs(stops.indexOf(page) - currentStopIndex());
     if (distance <= 1 || transitionDuration === 0) {
-      flipTarget = null;
       book.turn('page', page);
       return;
     }
-    const running = flipTarget !== null;
-    flipTarget = page;
-    if (!running && !book.turn('animating')) flipStep();
+    riffleTo(page);
   }
-  function cancelFlip() {
-    if (flipTarget === null) return;
-    flipTarget = null;
-    book.turn('options', { duration: transitionDuration });
-  }
-  book.on('turned', function () {
-    if (flipTarget !== null) window.setTimeout(flipStep, 0);
-  });
 
   function updateNavigation(targetPage) {
     const view = book.turn('view', targetPage).filter(function (page) { return page > 0 && page <= totalPages; });
@@ -385,8 +486,8 @@ $(function () {
   document.addEventListener('visibilitychange', syncCarouselAnimations);
   document.addEventListener('visibilitychange', syncVolumeSequence);
   document.addEventListener('visibilitychange', syncCasitaSequence);
-  previous.addEventListener('click', function () { cancelFlip(); book.turn('previous'); });
-  next.addEventListener('click', function () { cancelFlip(); book.turn('next'); });
+  previous.addEventListener('click', function () { if (!riffling) book.turn('previous'); });
+  next.addEventListener('click', function () { if (!riffling) book.turn('next'); });
 
   document.addEventListener('keydown', function (event) {
     if (document.body.classList.contains('intro-active')) return;
