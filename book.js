@@ -7,6 +7,12 @@ $(function () {
   const pagination = document.querySelector('.book-pagination');
   const status = document.querySelector('#book-status');
   const totalPages = book.children('.page').length;
+  const contact = document.querySelector('.book-contact');
+  document.querySelectorAll('.page-contact-link').forEach(function (link) {
+    ['pointerdown', 'mousedown', 'touchstart', 'click'].forEach(function (eventName) {
+      link.addEventListener(eventName, function (event) { event.stopPropagation(); });
+    });
+  });
   // Conservar las referencias aunque Turn.js retire páginas lejanas del DOM.
   const pageImages = book.find('.page > img').toArray();
   const preloadedPages = new Set();
@@ -186,7 +192,9 @@ $(function () {
       const dot = document.createElement('button');
       dot.type = 'button';
       dot.className = 'book-dot';
-      const label = display === 'double' && page > 1 && page < totalPages
+      const label = display === 'double' && page === totalPages
+        ? 'Contraportada y contacto'
+        : display === 'double' && page > 1 && page < totalPages
         ? 'Páginas ' + (page - 1) + ' y ' + page
         : pageName(page);
       dot.setAttribute('aria-label', 'Ir a: ' + label);
@@ -227,6 +235,32 @@ $(function () {
     status.textContent = view.map(pageName).join(' y ') + '. Vista ' + (current + 1) + ' de ' + stops.length + '.';
   }
 
+  let contactRevealFrame;
+  function hideContact() {
+    cancelAnimationFrame(contactRevealFrame);
+    contact.classList.remove('is-visible');
+    contact.setAttribute('aria-hidden', 'true');
+  }
+
+  function revealContactAfterClose() {
+    cancelAnimationFrame(contactRevealFrame);
+    contactRevealFrame = requestAnimationFrame(function () {
+      if (bookInteracting || book.turn('page') !== totalPages) return;
+      if (compactLayout.matches) {
+        contact.style.removeProperty('left');
+        contact.style.removeProperty('width');
+      } else {
+        const stageRect = stage.getBoundingClientRect();
+        const coverRight = pageImages[totalPages - 1].getBoundingClientRect().right;
+        contact.style.left = Math.max(0, coverRight - stageRect.left) + 'px';
+        contact.style.width = Math.max(0, stageRect.right - coverRight) + 'px';
+      }
+      contact.getBoundingClientRect();
+      contact.classList.add('is-visible');
+      contact.setAttribute('aria-hidden', 'false');
+    });
+  }
+
   // Medir los controles antes de calcular el espacio disponible para el papel.
   buildDots(compactLayout.matches ? 'single' : 'double');
   const initial = dimensions();
@@ -251,6 +285,7 @@ $(function () {
   });
   book.on('pressed turning', function () {
     bookInteracting = true;
+    hideContact();
     syncCarouselAnimations();
   });
   book.on('released turned', function () {
@@ -259,11 +294,13 @@ $(function () {
   });
   book.on('turned', syncVolumeSequence);
   book.on('turned', syncCasitaSequence);
+  book.on('turned', revealContactAfterClose);
   // Si la hoja vuelve a su sitio sin pasar de página, Turn.js termina con
   // `end` (no con `turned`). Reanudar después de esa animación de regreso.
   book.on('end', function () {
     bookInteracting = false;
     requestAnimationFrame(syncCarouselAnimations);
+    revealContactAfterClose();
   });
   document.addEventListener('visibilitychange', syncCarouselAnimations);
   document.addEventListener('visibilitychange', syncVolumeSequence);
@@ -290,7 +327,10 @@ $(function () {
     resizeFrame = requestAnimationFrame(function () {
       const size = dimensions();
       if (size.display === currentSize.display && Math.abs(size.width - currentSize.width) < 0.5
-          && Math.abs(size.height - currentSize.height) < 0.5) return;
+          && Math.abs(size.height - currentSize.height) < 0.5) {
+        revealContactAfterClose();
+        return;
+      }
       book.turn('stop');
       if (book.turn('display') !== size.display) {
         book.turn('display', size.display);
@@ -302,6 +342,7 @@ $(function () {
       currentSize = size;
       updateNavigation();
       syncCarouselAnimations();
+      revealContactAfterClose();
     });
   }
   window.addEventListener('resize', scheduleResize);

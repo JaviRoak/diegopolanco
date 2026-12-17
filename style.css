@@ -247,6 +247,18 @@ body {
     user-select: none;
 }
 
+/* Áreas clicables sobre los datos impresos en la página 01. */
+.page-contact-link {
+    position: absolute;
+    z-index: 4;
+    display: block;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.page-contact-link--email { left: 48%; top: 29%; width: 33%; height: 8%; }
+.page-contact-link--linkedin { left: 48%; top: 40.5%; width: 46%; height: 8.5%; }
+.page-contact-link:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
+
 /* Carrusel integrado en la franja fotográfica de la página 16. */
 .plaza-carousel {
     position: absolute;
@@ -528,6 +540,64 @@ body {
     .page .casita-level { transition: none; }
 }
 
+
+/* Contact details behind the back cover. */
+.book-contact {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(26px, 4vw, 54px);
+    padding: clamp(24px, 5vw, 72px);
+    color: #f3f0ea;
+    opacity: 0;
+    transform: translateY(16px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 850ms ease, transform 850ms cubic-bezier(.2, .7, .2, 1), visibility 0s linear 850ms;
+}
+.book-contact.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+}
+.book-contact__item { display: grid; gap: 5px; }
+.book-contact__item > span {
+    color: #9f9a96;
+    font: italic clamp(12px, 1.1vw, 16px) Georgia, 'Times New Roman', serif;
+}
+.book-contact a {
+    width: fit-content;
+    max-width: 100%;
+    color: #f3f0ea;
+    font: clamp(16px, 1.5vw, 22px) Georgia, 'Times New Roman', serif;
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    touch-action: manipulation;
+}
+.book-contact a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.book-contact a:focus-visible { outline: 2px solid #f3f0ea; outline-offset: 4px; }
+.book-contact a span { margin-left: .45em; font-family: Arial, sans-serif; }
+@media (max-width: 900px) {
+    .book-contact {
+        left: 0;
+        width: 100%;
+        background: rgba(13, 13, 14, .94);
+        gap: 20px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .book-contact { transition: none; transform: none; }
+}
 
 /* ======== ESCENA DE ENTRADA (libro cerrado en 3D con CSS) ======== */
 
