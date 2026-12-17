@@ -538,7 +538,7 @@ body.intro-active .book-viewport { opacity: 0; }
 .book-intro {
     --book-w: min(46vw, 62vh, 620px);
     --book-h: calc(var(--book-w) * 2977 / 4210);
-    --book-t: calc(var(--book-w) * 0.011);
+    --book-t: calc(var(--book-w) * 0.014);
     position: fixed;
     inset: 0;
     z-index: 100;
@@ -609,7 +609,7 @@ body::after {
     backface-visibility: hidden;
 }
 .intro-back {
-    inset: 1px;
+    inset: 0;
     border-radius: 3px 10px 10px 3px;
     background: #5c1d1a;
 }
@@ -626,7 +626,14 @@ body::after {
     height: 100%;
     object-fit: cover;
 }
-/* Brillo que recorre la tapa. */
+/* Lomo y brillo que recorre la tapa. */
+.intro-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.08) 1.5%, transparent 4%);
+    z-index: 1;
+}
 .intro-cover::after {
     content: "";
     position: absolute;
@@ -640,36 +647,39 @@ body::after {
     100% { transform: translateX(60%); }
 }
 
-/* Cantos de las hojas. */
+/* Cantos: tapa roja fina, bloque de hojas y contratapa roja fina. */
 .intro-edge {
+    --cover: 18%;
+    --pages: repeating-linear-gradient(var(--dir), #f3ede4 0 1px, #cfc6ba 1px 2px);
     background:
-        repeating-linear-gradient(to bottom, #f3ede4 0 1px, #cfc6ba 1px 2px);
+        linear-gradient(var(--dir), #5c1d1a 0 var(--cover), transparent var(--cover) calc(100% - var(--cover)), #4a1715 calc(100% - var(--cover))),
+        var(--pages);
 }
 .intro-edge--bottom,
 .intro-edge--top {
+    --dir: to bottom;
     left: 0;
-    width: calc(100% - 6px);
+    width: calc(100% - 8px);
     height: var(--book-t);
-    background: repeating-linear-gradient(to bottom, #f3ede4 0 1px, #cfc6ba 1px 2px);
 }
 .intro-edge--bottom {
     top: 100%;
     transform-origin: top center;
-    transform: rotateX(-90deg);
+    transform: translateZ(var(--book-t)) rotateX(-90deg);
 }
 .intro-edge--top {
     bottom: 100%;
     transform-origin: bottom center;
-    transform: rotateX(90deg);
+    transform: translateZ(var(--book-t)) rotateX(90deg);
 }
 .intro-edge--right {
-    top: 6px;
+    --dir: to right;
+    top: 8px;
     left: 100%;
     width: var(--book-t);
-    height: calc(100% - 12px);
+    height: calc(100% - 16px);
     transform-origin: left center;
-    transform: rotateY(90deg);
-    background: repeating-linear-gradient(to right, #f3ede4 0 1px, #cfc6ba 1px 2px);
+    transform: translateZ(var(--book-t)) rotateY(90deg);
 }
 .intro-shadow {
     position: absolute;
