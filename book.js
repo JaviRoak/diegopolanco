@@ -46,7 +46,6 @@ $(function () {
         plansButtons.forEach(function (other) { other.setAttribute('aria-pressed', String(other === button)); });
         // Ya descubrió los planos: la pista no vuelve a salir.
         plansSequence.classList.add('hint-dismissed');
-        plansSequence.classList.remove('show-hint');
       });
       ['pointerdown', 'mousedown', 'touchstart', 'click'].forEach(function (eventName) {
         button.addEventListener(eventName, function (event) { event.stopPropagation(); });
@@ -54,10 +53,40 @@ $(function () {
     });
 
     // La pista aparece al llegar a la página 11 y se va al pasar de página o al cambiar de plano.
-    book.on('turning', function () { plansSequence.classList.remove('show-hint'); });
-    book.on('turned', function () {
-      if (plansSequence.classList.contains('hint-dismissed')) return;
-      if (book.turn('view').includes(12)) plansSequence.classList.add('show-hint');
+    const plansHint = document.querySelector('.plans-hint');
+    const hintStage = document.querySelector('.book-stage');
+    function placeHint() {
+      // La punta de la flecha queda sobre el borde del libro, encima de los botones.
+      // Se calcula con la posición final de la página (durante el giro la hoja aún se mueve).
+      const magazine = book[0].getBoundingClientRect();
+      const stageRect = hintStage.getBoundingClientRect();
+      const double = book.turn('display') === 'double';
+      const pageWidth = double ? magazine.width / 2 : magazine.width;
+      const buttonsCenter = 0.346; // centro de los botones, en fracción del ancho de la página
+      plansHint.style.left = (magazine.left + pageWidth * buttonsCenter - stageRect.left) + 'px';
+      plansHint.style.top = (magazine.top - stageRect.top) + 'px';
+    }
+    function showHint(visible) {
+      if (!plansHint) return;
+      if (visible && !plansSequence.classList.contains('hint-dismissed')) {
+        placeHint();
+        plansHint.classList.add('is-visible');
+      } else {
+        plansHint.classList.remove('is-visible');
+      }
+    }
+    plansButtons.forEach(function (button) {
+      button.addEventListener('click', function () { showHint(false); });
+    });
+    book.on('turning', function (event, page) {
+      showHint(false);
+      // Mostrarla desde que empieza el giro, sin esperar a que termine.
+      if (book.turn('view', page).includes(12)) {
+        window.setTimeout(function () { showHint(true); }, 60);
+      }
+    });
+    window.addEventListener('resize', function () {
+      if (plansHint && plansHint.classList.contains('is-visible')) placeHint();
     });
   }
   let syncCasitaSequence = function () {};

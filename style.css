@@ -470,50 +470,54 @@ body {
 }
 .plans-switch .round-button:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
 
-/* Pista dibujada a mano: "¡cambia de plano!" con flecha hacia los botones. */
+/* Pista dibujada a mano sobre la mesa: "¡cambia de plano!" con flecha hacia los botones. */
 .plans-hint {
     position: absolute;
-    left: 44.6%;
-    top: 3.4%;
+    z-index: 20;
     display: flex;
     align-items: flex-end;
-    gap: 0.3cqw;
-    color: #a54119;
-    font: 400 1.75cqw/1 "Architects Daughter", "Comic Sans MS", cursive;
+    gap: 2px;
+    color: #fff;
+    font: 400 clamp(20px, 2.1vw, 34px)/1 "Architects Daughter", "Comic Sans MS", cursive;
     white-space: nowrap;
+    /* El extremo de la flecha cae sobre el borde derecho de los botones. */
+    transform: translate(-0.3em, calc(-100% - 6px));
     opacity: 0;
-    transform: rotate(-4deg);
-    transition: opacity 300ms ease;
+    visibility: hidden;
+    transition: opacity 200ms ease, visibility 0s 200ms;
     pointer-events: none;
 }
+.plans-hint span {
+    margin-bottom: 1.5em;
+    transform: rotate(-5deg);
+    transform-origin: left bottom;
+}
 .plans-hint svg {
-    width: 5.2cqw;
-    height: 2.6cqw;
+    width: 2.2em;
+    height: 1.9em;
     overflow: visible;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.2;
+    stroke-width: 2.4;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transform: translateY(1.2cqw);
 }
 .plans-hint path {
-    stroke-dasharray: 140;
-    stroke-dashoffset: 140;
+    stroke-dasharray: 120;
+    stroke-dashoffset: 120;
 }
-.plans-hint span {
-    transform: translateY(-0.4cqw);
-    opacity: 0;
+.plans-hint.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 200ms ease;
 }
-.plans-sequence.show-hint .plans-hint { opacity: 1; }
-.plans-sequence.show-hint .plans-hint-line { animation: hint-draw 700ms 300ms ease-out forwards; }
-.plans-sequence.show-hint .plans-hint-head { animation: hint-draw 300ms 950ms ease-out forwards; }
-.plans-sequence.show-hint .plans-hint span { animation: hint-text 500ms 1100ms ease-out forwards, hint-wiggle 2.8s 1.8s ease-in-out infinite; }
+.plans-hint.is-visible .plans-hint-line { animation: hint-draw 350ms ease-out forwards; }
+.plans-hint.is-visible .plans-hint-head { animation: hint-draw 180ms 320ms ease-out forwards; }
+.plans-hint.is-visible span { animation: hint-wiggle 2.6s 600ms ease-in-out infinite; }
 @keyframes hint-draw { to { stroke-dashoffset: 0; } }
-@keyframes hint-text { to { opacity: 1; } }
 @keyframes hint-wiggle {
-    0%, 100% { transform: translateY(-0.4cqw) rotate(0deg); }
-    50% { transform: translateY(-0.6cqw) rotate(-2deg); }
+    0%, 100% { transform: rotate(-5deg) translateY(0); }
+    50% { transform: rotate(-7deg) translateY(-3px); }
 }
 
 /* Secuencia de la volumetría en la página 14. */
