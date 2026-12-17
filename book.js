@@ -7,6 +7,21 @@ $(function () {
   const pagination = document.querySelector('.book-pagination');
   const status = document.querySelector('#book-status');
   const totalPages = book.children('.page').length;
+  // Números de página según el DOM inicial (Turn.js retira páginas lejanas después).
+  const pageElements = book.children('.page').toArray();
+  function pageNumberOf(selector) {
+    const element = document.querySelector(selector);
+    return element ? pageElements.indexOf(element.closest('.page')) + 1 : -1;
+  }
+  // Nombres: portada, guardas, páginas numeradas (sin contar guardas) y contraportada.
+  const pageNames = [];
+  let contentNumber = 0;
+  pageElements.forEach(function (element, index) {
+    if (index === 0) pageNames.push('Portada');
+    else if (index === pageElements.length - 1) pageNames.push('Contraportada');
+    else if (element.dataset.name) pageNames.push(element.dataset.name);
+    else pageNames.push('Página ' + (++contentNumber));
+  });
   const contact = document.querySelector('.book-contact');
   document.querySelectorAll('.page-contact-link').forEach(function (link) {
     ['pointerdown', 'mousedown', 'touchstart', 'click'].forEach(function (eventName) {
@@ -29,6 +44,7 @@ $(function () {
 
   // Página 11: intercalar las plantas con acabados, eléctricas, estructurales e hidráulicas.
   const plansSequence = document.querySelector('.plans-sequence');
+  const plansPage = pageNumberOf('.plans-sequence');
   if (plansSequence) {
     const plansTitle = plansSequence.querySelector('.plans-title');
     const plansButtons = plansSequence.querySelectorAll('.plans-switch button');
@@ -81,7 +97,7 @@ $(function () {
     book.on('turning', function (event, page) {
       showHint(false);
       // Mostrarla desde que empieza el giro, sin esperar a que termine.
-      if (book.turn('view', page).includes(12)) {
+      if (book.turn('view', page).includes(plansPage)) {
         window.setTimeout(function () { showHint(true); }, 60);
       }
     });
@@ -122,7 +138,7 @@ $(function () {
     showCasitaStep(0);
 
     syncCasitaSequence = function () {
-      const visible = !document.hidden && book.turn('view').includes(11);
+      const visible = !document.hidden && book.turn('view').includes(pageNumberOf('.casita-sequence'));
       if (visible === wasVisible) return;
       wasVisible = visible;
       resetCasita();
@@ -173,7 +189,7 @@ $(function () {
     showVolumeStep(0);
 
     syncVolumeSequence = function () {
-      const visible = !document.hidden && book.turn('view').includes(15);
+      const visible = !document.hidden && book.turn('view').includes(pageNumberOf('.volume-sequence'));
       if (visible === wasVisible) return;
       wasVisible = visible;
       if (visible) playVolumeSequence();
@@ -198,8 +214,8 @@ $(function () {
     if (!plazaCarousel && !officeCarousel) return;
     const view = book.turn('view');
     const paused = document.hidden || bookInteracting || book.turn('animating');
-    if (plazaCarousel) plazaCarousel.classList.toggle('is-paused', paused || !view.includes(17));
-    if (officeCarousel) officeCarousel.classList.toggle('is-paused', paused || !view.includes(19));
+    if (plazaCarousel) plazaCarousel.classList.toggle('is-paused', paused || !view.includes(pageNumberOf('.plaza-carousel')));
+    if (officeCarousel) officeCarousel.classList.toggle('is-paused', paused || !view.includes(pageNumberOf('.office-carousel')));
   }
 
   function dimensions() {
@@ -216,9 +232,7 @@ $(function () {
   }
 
   function pageName(page) {
-    if (page === 1) return 'Portada';
-    if (page === totalPages) return 'Contraportada';
-    return 'Página ' + (page - 1);
+    return pageNames[page - 1] || '';
   }
 
   function buildDots(display) {
@@ -234,7 +248,7 @@ $(function () {
       const label = display === 'double' && page === totalPages
         ? 'Contraportada y contacto'
         : display === 'double' && page > 1 && page < totalPages
-        ? 'Páginas ' + (page - 1) + ' y ' + page
+        ? (pageName(page) === pageName(page + 1) ? pageName(page) : pageName(page) + ' y ' + pageName(page + 1))
         : pageName(page);
       dot.setAttribute('aria-label', 'Ir a: ' + label);
       dot.setAttribute('aria-controls', 'magazine');
@@ -253,7 +267,9 @@ $(function () {
   }
   // Miniaturas livianas para las hojas del abanico (las originales pesan demasiado).
   function pageSrc(page) {
-    return 'PORTFOLIO_PDF/mini/pagina-' + String(page).padStart(2, '0') + '.jpg';
+    const image = pageImages[page - 1];
+    const name = image ? image.getAttribute('src').split('/').pop().replace(/\.[a-z]+$/i, '') : '';
+    return 'PORTFOLIO_PDF/mini/' + name + '.jpg';
   }
   const riffleThumbs = [];
   function preloadThumbs() {
