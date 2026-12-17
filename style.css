@@ -609,7 +609,7 @@ body::after {
     backface-visibility: hidden;
 }
 .intro-back {
-    inset: 0;
+    inset: 1px;
     border-radius: 3px 10px 10px 3px;
     background: #5c1d1a;
 }
@@ -626,14 +626,7 @@ body::after {
     height: 100%;
     object-fit: cover;
 }
-/* Lomo y brillo que recorre la tapa. */
-.intro-cover::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.08) 1.5%, transparent 4%);
-    z-index: 1;
-}
+/* Brillo que recorre la tapa. */
 .intro-cover::after {
     content: "";
     position: absolute;
