@@ -1,387 +1,156 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Diego Polanco · Arquitecto</title>
-<meta name="description" content="Diego Polanco, arquitecto. Portafolio en construcción.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #762623;
-    --ink: #f3e9dc;
-    --ink-soft: rgba(243, 233, 220, 0.55);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  /* papel de calco: retícula tenue */
-  body::before {
-    content: "";
-    position: fixed; inset: 0;
-    background-image:
-      linear-gradient(rgba(243,233,220,0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(243,233,220,0.045) 1px, transparent 1px);
-    background-size: 24px 24px;
-    pointer-events: none;
-  }
-  main {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: clamp(2rem, 6vw, 6rem);
-    padding: 2rem;
-    max-width: 1100px;
-    width: 100%;
-  }
-  .text { flex: 1; min-width: 0; }
-  .label {
-    font-family: 'Architects Daughter', cursive;
-    font-size: clamp(0.9rem, 1.4vw, 1.05rem);
-    color: var(--ink-soft);
-    letter-spacing: 0.08em;
-    margin-bottom: 1.2rem;
-  }
-  h1 {
-    font-weight: 400;
-    font-size: clamp(3rem, 8vw, 6.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.01em;
-  }
-  .role {
-    margin-top: 1rem;
-    font-size: clamp(1rem, 1.8vw, 1.3rem);
-    text-transform: uppercase;
-    letter-spacing: 0.4em;
-    color: var(--ink-soft);
-  }
-  .status {
-    margin-top: 2.5rem;
-    font-family: 'Architects Daughter', cursive;
-    font-size: clamp(1.1rem, 2vw, 1.45rem);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.7rem;
-  }
-  .status::before {
-    content: "";
-    width: 2.5rem; height: 1px;
-    background: var(--ink);
-  }
-  .dots::after {
-    content: "";
-    animation: dots 1.8s steps(4) infinite;
-  }
-  @keyframes dots {
-    0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; }
-  }
-  .sheet {
-    position: relative;
-    flex-shrink: 0;
-  }
-  canvas { display: block; }
-  .sheet-caption {
-    position: absolute;
-    bottom: -1.8rem; left: 0; right: 0;
-    display: flex; justify-content: space-between;
-    font-family: 'Architects Daughter', cursive;
-    font-size: 0.8rem;
-    color: var(--ink-soft);
-  }
-  @media (max-width: 760px) {
-    body { overflow: auto; }
-    main { flex-direction: column-reverse; text-align: center; gap: 3rem; padding: 3rem 1.5rem; }
-    .status { justify-content: center; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Diego Polanco | Portafolio 2026</title>
+
+  <!-- Vincular el CSS -->
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<main>
-  <section class="text">
-    <p class="label">— lámina 01 / esc. 1:100</p>
-    <h1>Diego<br>Polanco</h1>
-    <p class="role">Arquitecto</p>
-    <p class="status">Portafolio en construcción<span class="dots"></span></p>
-  </section>
-  <div class="sheet">
-    <canvas id="board" aria-label="Animación de piezas de tetris dibujadas a mano cayendo"></canvas>
-    <div class="sheet-caption"><span>planta tipo</span><span>D.P. 2026</span></div>
+
+  <div class="book-viewport">
+  <main class="book-reader" aria-label="Portafolio de Diego Polanco">
+    <button class="book-arrow book-arrow--previous" type="button" aria-label="Página anterior" aria-controls="magazine" disabled>
+      <svg viewBox="0 0 64 32" aria-hidden="true"><path d="M58 20C41 10 23 10 7 17M19 5 6 17l17 7" /></svg>
+    </button>
+    <div class="book-stage">
+      <!-- Páginas exportadas en el orden original del PDF (01–24). -->
+      <div id="magazine">
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-01.png" alt="Portada — Diego Polanco, Portafolio 2026" width="4210" height="2977" loading="eager" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-02.png" alt="Página 1 del portafolio de Diego Polanco" width="4210" height="2977" loading="eager" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-03.png" alt="Página 2 del portafolio de Diego Polanco" width="4210" height="2977" loading="eager" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-04.png" alt="Página 3 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-05.png" alt="Página 4 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-06.png" alt="Página 5 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-07.png" alt="Página 6 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-08.png" alt="Página 7 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-09.png" alt="Página 8 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-10.png" alt="Página 9 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-11.png" alt="Página 10 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+          <section class="casita-sequence" data-step="0" aria-label="Niveles de Casa Chavez">
+            <img class="casita-level casita-level--base" src="ASSETS PORTAFOLIO/Casita/Planta baja transparente.png" alt="Planta baja de la casa" loading="lazy" decoding="async" draggable="false">
+            <img class="casita-level casita-level--upper" src="ASSETS PORTAFOLIO/Casita/Planta alta transparente.png" alt="Planta alta de la casa" loading="lazy" decoding="async" draggable="false">
+            <img class="casita-level casita-level--roof" src="ASSETS PORTAFOLIO/Casita/Techo transparente.png" alt="Techo de la casa" loading="lazy" decoding="async" draggable="false">
+            <button class="casita-view-toggle" type="button" hidden>Ver casa</button>
+          </section>
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-12.png" alt="Página 11 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-13.png" alt="Página 12 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-14.png" alt="Página 13 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-15.png" alt="Página 14 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+          <section class="volume-sequence" data-step="0" aria-label="Evolución de Plaza Universitaria">
+            <img class="volume-image volume-image--one" src="ASSETS PORTAFOLIO/Plaza Universitaria/Volumetría 1.jpeg" alt="Primera etapa de la volumetría" loading="lazy" decoding="async" draggable="false">
+            <img class="volume-image volume-image--two" src="ASSETS PORTAFOLIO/Plaza Universitaria/Volumetría 2.jpeg" alt="Segunda etapa de la volumetría" loading="lazy" decoding="async" draggable="false">
+            <img class="volume-image volume-image--three" src="ASSETS PORTAFOLIO/Plaza Universitaria/Volumetría 3.jpeg" alt="Volumetría completa" loading="lazy" decoding="async" draggable="false">
+            <span class="volume-arrow volume-arrow--first" aria-hidden="true"><svg viewBox="0 0 40 56"><path d="M15 0h10v34h12L20 54 3 34h12z"/></svg></span>
+            <span class="volume-arrow volume-arrow--second" aria-hidden="true"><svg viewBox="0 0 40 56"><path d="M15 0h10v34h12L20 54 3 34h12z"/></svg></span>
+            <button class="volume-replay" type="button" hidden>↻ Repetir</button>
+          </section>
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-16.png" alt="Página 15 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-17.png" alt="Página 16 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+          <section class="plaza-carousel is-paused" aria-label="Galería de Plaza Universitaria">
+            <div class="plaza-track">
+              <div class="plaza-slide">
+                <img src="ASSETS PORTAFOLIO/Plaza Universitaria/plaza u - 1.jfif" alt="Vista exterior de la cafetería" loading="lazy" decoding="async" draggable="false">
+                <img src="ASSETS PORTAFOLIO/Plaza Universitaria/plaza u - 2.jfif" alt="Terraza y espacios exteriores" loading="lazy" decoding="async" draggable="false">
+              </div>
+              <div class="plaza-slide">
+                <img src="ASSETS PORTAFOLIO/Plaza Universitaria/plaza u - 3.jfif" alt="Otra perspectiva de Plaza Universitaria" loading="lazy" decoding="async" draggable="false">
+                <img src="ASSETS PORTAFOLIO/Plaza Universitaria/plaza u - 4.jfif" alt="Vista complementaria del proyecto" loading="lazy" decoding="async" draggable="false">
+              </div>
+              <div class="plaza-slide" aria-hidden="true">
+                <img src="ASSETS PORTAFOLIO/Plaza Universitaria/plaza u - 1.jfif" alt="" loading="lazy" decoding="async" draggable="false">
+                <img src="ASSETS PORTAFOLIO/Plaza Universitaria/plaza u - 2.jfif" alt="" loading="lazy" decoding="async" draggable="false">
+              </div>
+              <div class="plaza-slide" aria-hidden="true">
+                <img src="ASSETS PORTAFOLIO/Plaza Universitaria/plaza u - 3.jfif" alt="" loading="lazy" decoding="async" draggable="false">
+                <img src="ASSETS PORTAFOLIO/Plaza Universitaria/plaza u - 4.jfif" alt="" loading="lazy" decoding="async" draggable="false">
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-18.png" alt="Página 17 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-19.png" alt="Página 18 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+          <section class="office-carousel is-paused" aria-label="Galería del local de oficina">
+            <div class="office-track">
+              <div class="office-slide"><img src="ASSETS PORTAFOLIO/Local de oficina/Escena 1.jpg" alt="Local de oficina, escena 1" loading="lazy" decoding="async" draggable="false"></div>
+              <div class="office-slide"><img src="ASSETS PORTAFOLIO/Local de oficina/Escena 2.jpg" alt="Local de oficina, escena 2" loading="lazy" decoding="async" draggable="false"></div>
+              <div class="office-slide"><img src="ASSETS PORTAFOLIO/Local de oficina/Escena 3.jpg" alt="Local de oficina, escena 3" loading="lazy" decoding="async" draggable="false"></div>
+              <div class="office-slide"><img src="ASSETS PORTAFOLIO/Local de oficina/Escena 4.jpg" alt="Local de oficina, escena 4" loading="lazy" decoding="async" draggable="false"></div>
+              <div class="office-slide"><img src="ASSETS PORTAFOLIO/Local de oficina/Escena 5.jpg" alt="Local de oficina, escena 5" loading="lazy" decoding="async" draggable="false"></div>
+              <div class="office-slide"><img src="ASSETS PORTAFOLIO/Local de oficina/Escena 6.jpg" alt="Local de oficina, escena 6" loading="lazy" decoding="async" draggable="false"></div>
+              <div class="office-slide"><img src="ASSETS PORTAFOLIO/Local de oficina/Escena 7.jpg" alt="Local de oficina, escena 7" loading="lazy" decoding="async" draggable="false"></div>
+            </div>
+          </section>
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-20.png" alt="Página 19 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-21.png" alt="Página 20 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-22.png" alt="Página 21 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-23.png" alt="Página 22 del portafolio de Diego Polanco" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="page">
+          <img src="PORTFOLIO_PDF/pagina-24.png" alt="Contraportada" width="4210" height="2977" loading="lazy" decoding="async" draggable="false">
+        </div>
+      </div>
+    </div>
+    <button class="book-arrow book-arrow--next" type="button" aria-label="Página siguiente" aria-controls="magazine">
+      <svg viewBox="0 0 64 32" aria-hidden="true"><path d="M6 20c17-10 35-10 51-3M45 5l13 12-17 7" /></svg>
+    </button>
+    <nav class="book-pagination" aria-label="Ir a una página del portafolio"></nav>
+    <p class="sr-only" id="book-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  </main>
   </div>
-</main>
 
-<script>
-(() => {
-  const COLS = 10, ROWS = 18;
-  const canvas = document.getElementById('board');
-  const ctx = canvas.getContext('2d');
-  const INK = '#f3e9dc';
-  let cell, W, H, dpr;
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-  function resize() {
-    const mobile = innerWidth <= 760;
-    const maxH = mobile ? innerHeight * 0.55 : innerHeight * 0.78;
-    const maxW = mobile ? innerWidth * 0.8 : innerWidth * 0.38;
-    cell = Math.floor(Math.min(maxH / ROWS, maxW / COLS));
-    W = cell * COLS; H = cell * ROWS;
-    dpr = window.devicePixelRatio || 1;
-    canvas.width = W * dpr; canvas.height = H * dpr;
-    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  addEventListener('resize', resize);
-  resize();
+  <script src="turn.js"></script>
 
-  const SHAPES = [
-    [[1,1,1,1]],             // I
-    [[1,1],[1,1]],           // O
-    [[0,1,0],[1,1,1]],       // T
-    [[1,0,0],[1,1,1]],       // J
-    [[0,0,1],[1,1,1]],       // L
-    [[0,1,1],[1,1,0]],       // S
-    [[1,1,0],[0,1,1]],       // Z
-  ];
-  // cada pieza tiene un "material" distinto, como en un plano
-  const HATCH = ['diag', 'cross', 'dots', 'horiz', 'diagR', 'none', 'brick'];
+  <script src="book.js"></script>
 
-  const rotate = m => m[0].map((_, i) => m.map(r => r[i]).reverse());
-
-  let grid, piece, clearing, boil = 0, lastBoil = 0;
-
-  function reset() {
-    grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
-    piece = null; clearing = null;
-  }
-
-  function fits(shape, x, y) {
-    for (let r = 0; r < shape.length; r++)
-      for (let c = 0; c < shape[r].length; c++) {
-        if (!shape[r][c]) continue;
-        const gx = x + c, gy = y + r;
-        if (gx < 0 || gx >= COLS || gy >= ROWS) return false;
-        if (gy >= 0 && grid[gy][gx]) return false;
-      }
-    return true;
-  }
-
-  // Elige un destino "razonable": la posición que deja la pila más baja y con menos huecos
-  function spawn() {
-    const t = Math.floor(Math.random() * SHAPES.length);
-    let best = null;
-    let shape = SHAPES[t];
-    for (let rot = 0; rot < 4; rot++) {
-      for (let x = 0; x <= COLS - shape[0].length; x++) {
-        let y = -shape.length;
-        if (!fits(shape, x, y)) continue;
-        while (fits(shape, x, y + 1)) y++;
-        let score = y * 2 + Math.random() * 3;
-        // penaliza huecos debajo
-        for (let c = 0; c < shape[0].length; c++) {
-          let bottom = -1;
-          for (let r = 0; r < shape.length; r++) if (shape[r][c]) bottom = r;
-          if (bottom >= 0) {
-            const gy = y + bottom + 1;
-            if (gy < ROWS && !grid[gy][x + c]) score -= 4;
-          }
-        }
-        if (!best || score > best.score) best = { shape, x, targetY: y, score };
-      }
-      shape = rotate(shape);
-    }
-    if (!best || best.targetY < 0) { reset(); return spawn(); }
-    piece = {
-      type: t, shape: best.shape, x: best.x, y: -best.shape.length,
-      targetY: best.targetY, seed: Math.random() * 1000,
-      drawT: 0
-    };
-  }
-
-  // Ruido pseudoaleatorio estable para que las líneas "hiervan" suavemente
-  function rnd(seed) {
-    const s = Math.sin(seed * 12.9898 + boil * 78.233) * 43758.5453;
-    return s - Math.floor(s);
-  }
-
-  // Línea de lápiz: dos trazos ligeramente desviados y con sobrepaso en los extremos
-  function sketchLine(x1, y1, x2, y2, seed, alpha = 1, progress = 1) {
-    const j = Math.max(0.6, cell * 0.04);
-    const over = cell * 0.12;
-    const dx = x2 - x1, dy = y2 - y1;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len, uy = dy / len;
-    for (let k = 0; k < 2; k++) {
-      const o1 = (rnd(seed + k * 3.1) - 0.3) * over;
-      const o2 = (rnd(seed + k * 5.7) - 0.3) * over;
-      const ax = x1 - ux * o1 + (rnd(seed + k + 1.3) - 0.5) * j;
-      const ay = y1 - uy * o1 + (rnd(seed + k + 2.9) - 0.5) * j;
-      let bx = x2 + ux * o2 + (rnd(seed + k + 4.1) - 0.5) * j;
-      let by = y2 + uy * o2 + (rnd(seed + k + 6.7) - 0.5) * j;
-      bx = ax + (bx - ax) * progress;
-      by = ay + (by - ay) * progress;
-      const mx = (ax + bx) / 2 + (rnd(seed + k + 8.2) - 0.5) * j * 1.6;
-      const my = (ay + by) / 2 + (rnd(seed + k + 9.4) - 0.5) * j * 1.6;
-      ctx.globalAlpha = alpha * (k === 0 ? 0.9 : 0.45);
-      ctx.lineWidth = k === 0 ? 1.3 : 0.9;
-      ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      ctx.quadraticCurveTo(mx, my, bx, by);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function hatch(px, py, type, seed, alpha) {
-    const s = cell, pad = s * 0.14;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(px + pad, py + pad, s - pad * 2, s - pad * 2);
-    ctx.clip();
-    ctx.lineWidth = 0.8;
-    const a = alpha * 0.5;
-    const step = s / 5;
-    const line = (x1, y1, x2, y2, i) => {
-      ctx.globalAlpha = a;
-      ctx.beginPath();
-      ctx.moveTo(x1 + (rnd(seed + i) - 0.5) * 1.2, y1);
-      ctx.lineTo(x2, y2 + (rnd(seed + i + 0.5) - 0.5) * 1.2);
-      ctx.stroke();
-    };
-    if (type === 'diag' || type === 'cross')
-      for (let i = -s; i < s; i += step) line(px + i, py + s, px + i + s, py, i);
-    if (type === 'diagR' || type === 'cross')
-      for (let i = -s; i < s; i += step) line(px + i, py, px + i + s, py + s, i + 50);
-    if (type === 'horiz')
-      for (let i = step; i < s; i += step) line(px, py + i, px + s, py + i, i);
-    if (type === 'brick') {
-      for (let i = step * 1.25; i < s; i += step * 1.25) line(px, py + i, px + s, py + i, i);
-      line(px + s / 2, py, px + s / 2, py + s * 0.4, 7);
-    }
-    if (type === 'dots') {
-      ctx.fillStyle = INK;
-      for (let i = 0; i < 7; i++) {
-        ctx.globalAlpha = a * 1.3;
-        ctx.beginPath();
-        ctx.arc(px + pad + rnd(seed + i * 2) * (s - pad * 2), py + pad + rnd(seed + i * 3 + 1) * (s - pad * 2), Math.max(0.8, s * 0.03), 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-    ctx.globalAlpha = 1;
-  }
-
-  // Dibuja un bloque: contorno a lápiz + rayado de material
-  function drawCell(cx, cy, type, seed, alpha = 1, progress = 1) {
-    const px = cx * cell, py = cy * cell, s = cell;
-    const inset = s * 0.06;
-    const x1 = px + inset, y1 = py + inset, x2 = px + s - inset, y2 = py + s - inset;
-    sketchLine(x1, y1, x2, y1, seed + 1, alpha, progress);
-    sketchLine(x2, y1, x2, y2, seed + 2, alpha, progress);
-    sketchLine(x2, y2, x1, y2, seed + 3, alpha, progress);
-    sketchLine(x1, y2, x1, y1, seed + 4, alpha, progress);
-    if (progress > 0.6) hatch(px, py, HATCH[type], seed, alpha * Math.min(1, (progress - 0.6) / 0.4));
-  }
-
-  function drawFrame() {
-    // marco del "pozo" como línea de cota
-    ctx.strokeStyle = INK;
-    sketchLine(0.5, 0, 0.5, H - 0.5, 900, 0.35);
-    sketchLine(W - 0.5, 0, W - 0.5, H - 0.5, 901, 0.35);
-    sketchLine(0, H - 0.5, W, H - 0.5, 902, 0.5);
-    // pequeñas marcas de eje cada 2 columnas
-    ctx.globalAlpha = 0.25;
-    ctx.lineWidth = 0.8;
-    for (let c = 0; c <= COLS; c += 2) {
-      ctx.beginPath();
-      ctx.moveTo(c * cell, H - 4);
-      ctx.lineTo(c * cell, H + 0);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  let last = performance.now();
-  const FALL_SPEED = 7; // celdas por segundo
-
-  function step(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    if (now - lastBoil > 180) { boil = (boil + 1) % 6; lastBoil = now; }
-
-    if (clearing) {
-      clearing.t += dt;
-      if (clearing.t > 0.7) {
-        for (const r of clearing.rows) {
-          grid.splice(r, 1);
-          grid.unshift(Array(COLS).fill(null));
-        }
-        clearing = null;
-      }
-    } else if (!piece) {
-      spawn();
-    } else {
-      piece.drawT = Math.min(1, piece.drawT + dt * 2.5);
-      piece.y += FALL_SPEED * dt;
-      if (piece.y >= piece.targetY) {
-        piece.y = piece.targetY;
-        piece.shape.forEach((row, r) => row.forEach((v, c) => {
-          if (v && piece.y + r >= 0) grid[piece.y + r][piece.x + c] = { type: piece.type, seed: piece.seed + r * 10 + c };
-        }));
-        piece = null;
-        const full = [];
-        grid.forEach((row, r) => { if (row.every(Boolean)) full.push(r); });
-        if (full.length) clearing = { rows: full.sort((a, b) => a - b), t: 0 };
-      }
-    }
-
-    ctx.clearRect(0, 0, W, H);
-    ctx.strokeStyle = INK;
-    drawFrame();
-
-    for (let r = 0; r < ROWS; r++)
-      for (let c = 0; c < COLS; c++) {
-        const b = grid[r][c];
-        if (!b) continue;
-        let alpha = 1;
-        if (clearing && clearing.rows.includes(r)) {
-          // borrado: parpadeo y desvanecimiento como goma
-          alpha = Math.max(0, 1 - clearing.t / 0.7) * (0.6 + 0.4 * Math.sin(clearing.t * 30));
-        }
-        drawCell(c, r, b.type, b.seed, alpha);
-      }
-
-    if (piece) {
-      // línea de proyección punteada hacia su destino
-      ctx.save();
-      ctx.setLineDash([3, 5]);
-      ctx.globalAlpha = 0.18;
-      ctx.lineWidth = 1;
-      const cx = (piece.x + piece.shape[0].length / 2) * cell;
-      ctx.beginPath();
-      ctx.moveTo(cx, (piece.y + piece.shape.length) * cell);
-      ctx.lineTo(cx, piece.targetY * cell + piece.shape.length * cell);
-      ctx.stroke();
-      ctx.restore();
-
-      piece.shape.forEach((row, r) => row.forEach((v, c) => {
-        if (v) drawCell(piece.x + c, piece.y + r, piece.type, piece.seed + r * 10 + c, 1, piece.drawT);
-      }));
-    }
-
-    requestAnimationFrame(step);
-  }
-
-  reset();
-  requestAnimationFrame(step);
-})();
-</script>
 </body>
 </html>
