@@ -400,6 +400,59 @@ body {
 .casita-view-toggle[hidden] { display: none; }
 .casita-view-toggle:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
 
+/* Vistas de las plantas en la página 11 (eléctrica, estructural, hidráulica). */
+.plans-sequence {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    container-type: inline-size;
+    pointer-events: none;
+}
+.page .plans-view {
+    position: absolute;
+    left: 4.584%;
+    top: 9.439%;
+    width: 67.1%;
+    height: auto;
+    opacity: 0;
+    transition: opacity 350ms ease;
+}
+.plans-sequence[data-view="electrica"] .plans-view[data-view="electrica"],
+.plans-sequence[data-view="estructural"] .plans-view[data-view="estructural"],
+.plans-sequence[data-view="hidraulica"] .plans-view[data-view="hidraulica"] { opacity: 1; }
+.plans-title {
+    position: absolute;
+    left: 4.5%;
+    top: 7.05%;
+    width: 24%;
+    height: 2.5%;
+    margin: 0;
+    padding-left: 0.6%;
+    box-sizing: border-box;
+    background: #fff;
+    color: #58595b;
+    font: 700 1.3cqw/1 Arial, Helvetica, sans-serif;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+}
+.plans-sequence[data-view="acabados"] .plans-title { visibility: hidden; }
+.plans-switch {
+    position: absolute;
+    left: 29.5%;
+    top: 8.1%;
+    transform: translateY(-50%);
+    display: flex;
+    gap: 0.6cqw;
+    pointer-events: auto;
+}
+.plans-switch .round-button {
+    position: static;
+    width: 2.1cqw;
+    min-width: 22px;
+}
+.plans-switch .round-button:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
+
 /* Secuencia de la volumetría en la página 14. */
 .volume-sequence {
     position: absolute;

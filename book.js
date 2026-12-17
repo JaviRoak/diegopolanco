@@ -20,6 +20,30 @@ $(function () {
   const casitaSequence = document.querySelector('.casita-sequence');
   let bookInteracting = false;
   let syncVolumeSequence = function () {};
+
+  // Página 11: intercalar las plantas con acabados, eléctricas, estructurales e hidráulicas.
+  const plansSequence = document.querySelector('.plans-sequence');
+  if (plansSequence) {
+    const plansTitle = plansSequence.querySelector('.plans-title');
+    const plansButtons = plansSequence.querySelectorAll('.plans-switch button');
+    const plansTitles = {
+      acabados: 'PLANTAS CON ACABADOS',
+      electrica: 'PLANTAS ELÉCTRICAS',
+      estructural: 'PLANTAS ESTRUCTURALES',
+      hidraulica: 'PLANTAS HIDRÁULICAS'
+    };
+    plansButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        const view = button.dataset.view;
+        plansSequence.dataset.view = view;
+        plansTitle.textContent = view === 'acabados' ? '' : plansTitles[view];
+        plansButtons.forEach(function (other) { other.setAttribute('aria-pressed', String(other === button)); });
+      });
+      ['pointerdown', 'mousedown', 'touchstart', 'click'].forEach(function (eventName) {
+        button.addEventListener(eventName, function (event) { event.stopPropagation(); });
+      });
+    });
+  }
   let syncCasitaSequence = function () {};
 
   if (casitaSequence) {
