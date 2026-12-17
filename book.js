@@ -44,10 +44,20 @@ $(function () {
         plansSequence.dataset.view = view;
         plansTitle.textContent = view === 'acabados' ? '' : plansTitles[view];
         plansButtons.forEach(function (other) { other.setAttribute('aria-pressed', String(other === button)); });
+        // Ya descubrió los planos: la pista no vuelve a salir.
+        plansSequence.classList.add('hint-dismissed');
+        plansSequence.classList.remove('show-hint');
       });
       ['pointerdown', 'mousedown', 'touchstart', 'click'].forEach(function (eventName) {
         button.addEventListener(eventName, function (event) { event.stopPropagation(); });
       });
+    });
+
+    // La pista aparece al llegar a la página 11 y se va al pasar de página o al cambiar de plano.
+    book.on('turning', function () { plansSequence.classList.remove('show-hint'); });
+    book.on('turned', function () {
+      if (plansSequence.classList.contains('hint-dismissed')) return;
+      if (book.turn('view').includes(12)) plansSequence.classList.add('show-hint');
     });
   }
   let syncCasitaSequence = function () {};
