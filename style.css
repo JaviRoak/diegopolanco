@@ -357,11 +357,11 @@ body {
     transition: top 1100ms ease, height 1100ms ease, left 1100ms ease, transform 1100ms ease;
 }
 .page .casita-level--base { top: 43%; height: 39%; }
-.page .casita-level--upper { top: 41%; left: -4%; height: 32%; transform: rotate(-1.5deg); }
-.page .casita-level--roof { top: 35%; left: 4%; height: 29%; transform: rotate(-1.5deg); }
+.page .casita-level--upper { top: 41.25%; left: 0.52%; height: 28.52%; transform: rotate(1.35deg); }
+.page .casita-level--roof { top: 39.24%; left: -0.4%; height: 25.71%; transform: rotate(-0.61deg); }
 .casita-sequence[data-step="1"] .casita-level--roof,
 .casita-sequence[data-step="2"] .casita-level--roof { top: 16%; left: 0; transform: none; }
-.casita-sequence[data-step="2"] .casita-level--upper { top: 29%; left: 0; height: 30%; transform: none; }
+.casita-sequence[data-step="2"] .casita-level--upper { top: 29%; left: 0; transform: none; }
 .casita-sequence.is-resetting .casita-level { transition: none; }
 
 .casita-view-toggle {
