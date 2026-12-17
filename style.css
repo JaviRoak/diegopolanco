@@ -523,3 +523,216 @@ body {
     .page .casita-level { transition: none; }
 }
 
+
+/* ======== ESCENA DE ENTRADA (libro cerrado en 3D con CSS) ======== */
+
+body.intro-active { overflow: hidden; }
+
+.book-intro {
+    --book-w: min(46vw, 62vh, 620px);
+    --book-h: calc(var(--book-w) * 2977 / 4210);
+    --book-t: calc(var(--book-w) * 0.022);
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(28px, 6vh, 64px);
+    background: #161011;
+    transition: background-color 900ms ease, opacity 700ms ease;
+}
+/* Vetas de la mesa inclinadas, como en una vista en perspectiva. */
+.book-intro::before {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    background:
+        repeating-linear-gradient(-28deg, transparent 0 46px, rgba(0, 0, 0, 0.18) 46px 48px, transparent 48px 120px),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.09' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: auto, 600px 600px;
+    transition: opacity 500ms ease;
+    pointer-events: none;
+}
+.book-intro::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 55% at 50% 42%, rgba(255, 240, 230, 0.10), transparent 70%),
+        radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.75) 100%);
+    transition: opacity 500ms ease;
+    pointer-events: none;
+}
+
+.intro-scene {
+    position: relative;
+    z-index: 1;
+    width: var(--book-w);
+    height: var(--book-h);
+    perspective: 1800px;
+    perspective-origin: 50% 20%;
+}
+.intro-book-pos {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 1300ms cubic-bezier(0.65, 0, 0.25, 1);
+}
+.intro-book {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: rotateX(54deg) rotateZ(-26deg);
+    transition: transform 1300ms cubic-bezier(0.65, 0, 0.25, 1);
+    animation: intro-float 6s ease-in-out infinite;
+}
+@keyframes intro-float {
+    0%, 100% { translate: 0 0 0; }
+    50% { translate: 0 0 10px; }
+}
+
+.intro-face {
+    position: absolute;
+    backface-visibility: hidden;
+}
+.intro-back {
+    inset: 0;
+    border-radius: 3px 10px 10px 3px;
+    background: #5c1d1a;
+}
+.intro-cover {
+    inset: 0;
+    transform: translateZ(var(--book-t));
+    border-radius: 3px 10px 10px 3px;
+    overflow: hidden;
+    background: #762623;
+}
+.intro-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* Lomo y brillo que recorre la tapa. */
+.intro-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.08) 1.5%, transparent 4%);
+    z-index: 1;
+}
+.intro-cover::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    z-index: 1;
+    background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.16) 50%, transparent 60%);
+    animation: intro-sheen 7s ease-in-out infinite;
+}
+@keyframes intro-sheen {
+    0%, 55% { transform: translateX(-60%); }
+    100% { transform: translateX(60%); }
+}
+
+/* Cantos de las hojas. */
+.intro-edge {
+    background:
+        repeating-linear-gradient(to bottom, #f3ede4 0 1px, #cfc6ba 1px 2px);
+}
+.intro-edge--bottom,
+.intro-edge--top {
+    left: 0;
+    width: calc(100% - 6px);
+    height: var(--book-t);
+    background: repeating-linear-gradient(to bottom, #f3ede4 0 1px, #cfc6ba 1px 2px);
+}
+.intro-edge--bottom {
+    top: 100%;
+    transform-origin: top center;
+    transform: rotateX(-90deg);
+}
+.intro-edge--top {
+    bottom: 100%;
+    transform-origin: bottom center;
+    transform: rotateX(90deg);
+}
+.intro-edge--right {
+    top: 6px;
+    left: 100%;
+    width: var(--book-t);
+    height: calc(100% - 12px);
+    transform-origin: left center;
+    transform: rotateY(90deg);
+    background: repeating-linear-gradient(to right, #f3ede4 0 1px, #cfc6ba 1px 2px);
+}
+.intro-shadow {
+    position: absolute;
+    inset: 4% 2% -2% 4%;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.65);
+    filter: blur(18px);
+    transform: translateZ(-2px);
+}
+
+/* Botón con un óvalo trazado a mano. */
+.intro-open {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 34px;
+    border: 0;
+    background: none;
+    color: #f3ede4;
+    font: 600 15px/1 Georgia, "Times New Roman", serif;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: opacity 400ms ease;
+}
+.intro-open-ring {
+    position: absolute;
+    inset: -6px -14px;
+    width: calc(100% + 28px);
+    height: calc(100% + 12px);
+    fill: none;
+    stroke: rgba(243, 237, 228, 0.55);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    transition: stroke 250ms ease;
+}
+.intro-open-ring path + path { stroke: rgba(243, 237, 228, 0.25); }
+.intro-open:hover .intro-open-ring,
+.intro-open:focus-visible .intro-open-ring { stroke: #f3ede4; }
+.intro-open:focus-visible { outline: none; }
+.intro-open-icon {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 700px) {
+    .book-intro { --book-w: min(80vw, 62vh); }
+}
+
+/* Al abrir: el libro se endereza y va al lugar de la portada real. */
+.book-intro.is-opening { background-color: #e5e5e5; }
+.book-intro.is-opening::before,
+.book-intro.is-opening::after,
+.book-intro.is-opening .intro-open { opacity: 0; }
+.book-intro.is-opening .intro-book { animation: none; transform: none; }
+.book-intro.is-opening .intro-shadow { opacity: 0.25; transition: opacity 900ms ease; }
+.book-intro.is-leaving { opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .intro-book,
+    .intro-cover::after { animation: none; }
+    .intro-book-pos,
+    .intro-book { transition-duration: 1ms; }
+}

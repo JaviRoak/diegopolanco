@@ -272,6 +272,7 @@ $(function () {
   next.addEventListener('click', function () { book.turn('next'); });
 
   document.addEventListener('keydown', function (event) {
+    if (document.body.classList.contains('intro-active')) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.target.isContentEditable ||
         /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
     if (event.key === 'ArrowLeft' && !previous.disabled) {

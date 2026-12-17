@@ -9,7 +9,30 @@
   <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body class="intro-active">
+
+  <!-- Escena de entrada: el portafolio cerrado sobre la mesa. -->
+  <section class="book-intro" aria-label="Portafolio de Diego Polanco cerrado">
+    <div class="intro-scene">
+      <div class="intro-book-pos">
+        <div class="intro-book">
+          <div class="intro-shadow" aria-hidden="true"></div>
+          <div class="intro-face intro-back" aria-hidden="true"></div>
+          <div class="intro-face intro-edge intro-edge--bottom" aria-hidden="true"></div>
+          <div class="intro-face intro-edge intro-edge--right" aria-hidden="true"></div>
+          <div class="intro-face intro-edge intro-edge--top" aria-hidden="true"></div>
+          <div class="intro-face intro-cover">
+            <img src="PORTFOLIO_PDF/pagina-01.png" alt="Portada — Diego Polanco, Portafolio 2025-2026" draggable="false">
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="intro-open" type="button">
+      <svg class="intro-open-ring" viewBox="0 0 220 64" aria-hidden="true"><path d="M110 4C52 3 6 15 6 32s46 29 104 28 104-12 104-28S166 6 104 7"/><path d="M118 6C58 5 11 18 10 33s50 26 102 25 100-11 100-26S170 8 112 9" /></svg>
+      <svg class="intro-open-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5Z"/><path d="M12 6.5v13"/></svg>
+      <span>Abrir portafolio</span>
+    </button>
+  </section>
 
   <div class="book-viewport">
   <main class="book-reader" aria-label="Portafolio de Diego Polanco">
@@ -163,6 +186,8 @@
   <script src="turn.js"></script>
 
   <script src="book.js"></script>
+
+  <script src="intro.js"></script>
 
 </body>
 </html>
