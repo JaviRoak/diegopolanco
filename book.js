@@ -357,24 +357,45 @@ $(function () {
     // El abanico dibuja todo; el libro real se esconde mientras tanto.
     book[0].style.visibility = 'hidden';
 
-    // Al terminar, el libro salta al destino sin animación, oculto bajo el abanico
-    // (que ya muestra el resultado final), y luego el abanico se desvanece.
+    // Cargar y decodificar ya las imágenes grandes del destino, para que al quitar
+    // el abanico no se vea la hoja en blanco un instante (el parpadeo).
+    const ready = toView.filter(Boolean).map(function (target) {
+      const image = pageImages[target - 1];
+      if (!image) return Promise.resolve();
+      image.loading = 'eager';
+      const pageEl = image.closest('.page');
+      const extra = pageEl ? Array.prototype.slice.call(pageEl.querySelectorAll('img')) : [image];
+      return Promise.all(extra.map(function (img) {
+        img.loading = 'eager';
+        return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+      }));
+    });
+    const imagesReady = Promise.race([
+      Promise.all(ready),
+      new Promise(function (resolve) { window.setTimeout(resolve, 2500); })
+    ]);
+    const riffleDone = new Promise(function (resolve) { window.setTimeout(resolve, total + 30); });
+
+    // Al terminar (y con las imágenes listas), el libro salta al destino sin animación,
+    // oculto bajo el abanico que ya muestra el resultado final, y luego el abanico se desvanece.
     riffling = true;
-    window.setTimeout(function () {
+    Promise.all([imagesReady, riffleDone]).then(function () {
       book.turn('options', { duration: 0 });
       book.turn('page', page);
       book.turn('options', { duration: transitionDuration });
       book[0].style.visibility = '';
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
-          layer.classList.add('is-done');
           window.setTimeout(function () {
-            layer.remove();
-            riffling = false;
-          }, 140);
+            layer.classList.add('is-done');
+            window.setTimeout(function () {
+              layer.remove();
+              riffling = false;
+            }, 220);
+          }, 60);
         });
       });
-    }, total + 30);
+    });
   }
   function flipTo(page) {
     if (riffling) return;

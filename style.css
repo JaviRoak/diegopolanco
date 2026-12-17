@@ -874,7 +874,7 @@ body::after {
     perspective: 2200px;
     transform-style: preserve-3d;
     pointer-events: none;
-    transition: opacity 120ms ease;
+    transition: opacity 200ms ease;
 }
 .riffle.is-done { opacity: 0; }
 .riffle-sheet {
