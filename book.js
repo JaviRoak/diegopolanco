@@ -239,10 +239,51 @@ $(function () {
       dot.setAttribute('aria-label', 'Ir a: ' + label);
       dot.setAttribute('aria-controls', 'magazine');
       dot.title = label;
-      dot.addEventListener('click', function () { book.turn('page', page); });
+      dot.addEventListener('click', function () { flipTo(page); });
       pagination.appendChild(dot);
     });
   }
+
+  // Saltar lejos: pasar todas las hojas intermedias rápido, una tras otra,
+  // en vez de voltear una sola hoja hasta el destino.
+  let flipTarget = null;
+  function currentStopIndex() {
+    const view = book.turn('view');
+    return stops.findIndex(function (page) { return view.includes(page); });
+  }
+  function flipStep() {
+    const from = currentStopIndex();
+    const to = stops.indexOf(flipTarget);
+    if (from === -1 || to === -1 || from === to) {
+      flipTarget = null;
+      book.turn('options', { duration: transitionDuration });
+      return;
+    }
+    const remaining = Math.abs(to - from);
+    // Más rápido mientras más hojas faltan; la última va a velocidad normal.
+    const duration = remaining === 1 ? Math.min(transitionDuration, 550) : Math.max(140, Math.min(260, 1500 / remaining));
+    book.turn('options', { duration: transitionDuration ? duration : 0 });
+    book.turn('page', stops[from + Math.sign(to - from)]);
+  }
+  function flipTo(page) {
+    const distance = Math.abs(stops.indexOf(page) - currentStopIndex());
+    if (distance <= 1 || transitionDuration === 0) {
+      flipTarget = null;
+      book.turn('page', page);
+      return;
+    }
+    const running = flipTarget !== null;
+    flipTarget = page;
+    if (!running && !book.turn('animating')) flipStep();
+  }
+  function cancelFlip() {
+    if (flipTarget === null) return;
+    flipTarget = null;
+    book.turn('options', { duration: transitionDuration });
+  }
+  book.on('turned', function () {
+    if (flipTarget !== null) window.setTimeout(flipStep, 0);
+  });
 
   function updateNavigation(targetPage) {
     const view = book.turn('view', targetPage).filter(function (page) { return page > 0 && page <= totalPages; });
@@ -344,8 +385,8 @@ $(function () {
   document.addEventListener('visibilitychange', syncCarouselAnimations);
   document.addEventListener('visibilitychange', syncVolumeSequence);
   document.addEventListener('visibilitychange', syncCasitaSequence);
-  previous.addEventListener('click', function () { book.turn('previous'); });
-  next.addEventListener('click', function () { book.turn('next'); });
+  previous.addEventListener('click', function () { cancelFlip(); book.turn('previous'); });
+  next.addEventListener('click', function () { cancelFlip(); book.turn('next'); });
 
   document.addEventListener('keydown', function (event) {
     if (document.body.classList.contains('intro-active')) return;
