@@ -2,13 +2,16 @@
 
 body {
     margin: 0;
-    background: #e5e5e5;          /* gris claro como el mockup */
+    background: #161011;          /* mesa oscura de la escena de entrada */
+    color: #f3ede4;
     font-family: Arial, sans-serif;
 }
 
 /* Contener las capas del giro en la pantalla, no en el borde del papel.
    La altura puede crecer si los controles necesitan más espacio en móvil. */
 .book-viewport {
+    position: relative;
+    z-index: 1;
     width: 100%;
     min-height: 100vh;
     min-height: 100svh;
@@ -54,6 +57,8 @@ body {
     aspect-ratio: 8192 / 2896;
 }
 
+.book-stage { filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55)); }
+
 .book-arrow--previous { grid-area: previous; }
 .book-arrow--next { grid-area: next; }
 
@@ -67,7 +72,7 @@ body {
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: #555;
+    color: #cfc6ba;
     cursor: pointer;
     touch-action: manipulation;
     transition: color 180ms, background 180ms, opacity 180ms;
@@ -82,9 +87,9 @@ body {
     stroke-linejoin: round;
 }
 
-.book-arrow:hover:not(:disabled) { background: #ffffff80; color: #111; }
+.book-arrow:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); color: #fff; }
 .book-arrow:disabled { opacity: 0.2; cursor: default; }
-.book-arrow:focus-visible, .book-dot:focus-visible { outline: 2px solid #555; outline-offset: 4px; }
+.book-arrow:focus-visible, .book-dot:focus-visible { outline: 2px solid #cfc6ba; outline-offset: 4px; }
 
 .book-pagination {
     grid-area: pagination;
@@ -125,15 +130,15 @@ body {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #aaa;
+    background: #5f5754;
     transition: transform 220ms, background 220ms, box-shadow 220ms;
 }
 
-.book-dot:hover::before { background: #666; }
+.book-dot:hover::before { background: #9a908a; }
 .book-dot[aria-current="page"]::before {
-    background: #444;
+    background: #f3ede4;
     transform: scale(1.5);
-    box-shadow: 0 0 0 3px #44444418;
+    box-shadow: 0 0 0 3px rgba(243, 237, 228, 0.12);
 }
 
 .sr-only {
@@ -527,11 +532,13 @@ body {
 /* ======== ESCENA DE ENTRADA (libro cerrado en 3D con CSS) ======== */
 
 body.intro-active { overflow: hidden; }
+.book-viewport { transition: opacity 500ms ease; }
+body.intro-active .book-viewport { opacity: 0; }
 
 .book-intro {
     --book-w: min(46vw, 62vh, 620px);
     --book-h: calc(var(--book-w) * 2977 / 4210);
-    --book-t: calc(var(--book-w) * 0.022);
+    --book-t: calc(var(--book-w) * 0.011);
     position: fixed;
     inset: 0;
     z-index: 100;
@@ -540,14 +547,16 @@ body.intro-active { overflow: hidden; }
     align-items: center;
     justify-content: center;
     gap: clamp(28px, 6vh, 64px);
-    background: #161011;
-    transition: background-color 900ms ease, opacity 700ms ease;
+    background: transparent;
+    transition: opacity 700ms ease;
 }
 /* Vetas de la mesa inclinadas, como en una vista en perspectiva. */
-.book-intro::before {
+/* La mesa queda también detrás del libro abierto. */
+body::before {
     content: "";
-    position: absolute;
+    position: fixed;
     inset: -30%;
+    z-index: 0;
     background:
         repeating-linear-gradient(-28deg, transparent 0 46px, rgba(0, 0, 0, 0.18) 46px 48px, transparent 48px 120px),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.09' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -555,10 +564,11 @@ body.intro-active { overflow: hidden; }
     transition: opacity 500ms ease;
     pointer-events: none;
 }
-.book-intro::after {
+body::after {
     content: "";
-    position: absolute;
+    position: fixed;
     inset: 0;
+    z-index: 0;
     background:
         radial-gradient(ellipse 60% 55% at 50% 42%, rgba(255, 240, 230, 0.10), transparent 70%),
         radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.75) 100%);
@@ -722,12 +732,9 @@ body.intro-active { overflow: hidden; }
 }
 
 /* Al abrir: el libro se endereza y va al lugar de la portada real. */
-.book-intro.is-opening { background-color: #e5e5e5; }
-.book-intro.is-opening::before,
-.book-intro.is-opening::after,
 .book-intro.is-opening .intro-open { opacity: 0; }
 .book-intro.is-opening .intro-book { animation: none; transform: none; }
-.book-intro.is-opening .intro-shadow { opacity: 0.25; transition: opacity 900ms ease; }
+.book-intro.is-opening .intro-shadow { opacity: 0.6; transition: opacity 900ms ease; }
 .book-intro.is-leaving { opacity: 0; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
