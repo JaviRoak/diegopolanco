@@ -2,13 +2,16 @@
 
 body {
     margin: 0;
-    background: #e5e5e5;          /* gris claro como el mockup */
+    background: #161011;          /* mesa oscura de la escena de entrada */
+    color: #f3ede4;
     font-family: Arial, sans-serif;
 }
 
 /* Contener las capas del giro en la pantalla, no en el borde del papel.
    La altura puede crecer si los controles necesitan más espacio en móvil. */
 .book-viewport {
+    position: relative;
+    z-index: 1;
     width: 100%;
     min-height: 100vh;
     min-height: 100svh;
@@ -54,6 +57,8 @@ body {
     aspect-ratio: 8192 / 2896;
 }
 
+.book-stage { filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55)); }
+
 .book-arrow--previous { grid-area: previous; }
 .book-arrow--next { grid-area: next; }
 
@@ -67,7 +72,7 @@ body {
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: #555;
+    color: #cfc6ba;
     cursor: pointer;
     touch-action: manipulation;
     transition: color 180ms, background 180ms, opacity 180ms;
@@ -82,9 +87,9 @@ body {
     stroke-linejoin: round;
 }
 
-.book-arrow:hover:not(:disabled) { background: #ffffff80; color: #111; }
+.book-arrow:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); color: #fff; }
 .book-arrow:disabled { opacity: 0.2; cursor: default; }
-.book-arrow:focus-visible, .book-dot:focus-visible { outline: 2px solid #555; outline-offset: 4px; }
+.book-arrow:focus-visible, .book-dot:focus-visible { outline: 2px solid #cfc6ba; outline-offset: 4px; }
 
 .book-pagination {
     grid-area: pagination;
@@ -125,15 +130,15 @@ body {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #aaa;
+    background: #5f5754;
     transition: transform 220ms, background 220ms, box-shadow 220ms;
 }
 
-.book-dot:hover::before { background: #666; }
+.book-dot:hover::before { background: #9a908a; }
 .book-dot[aria-current="page"]::before {
-    background: #444;
+    background: #f3ede4;
     transform: scale(1.5);
-    box-shadow: 0 0 0 3px #44444418;
+    box-shadow: 0 0 0 3px rgba(243, 237, 228, 0.12);
 }
 
 .sr-only {
@@ -241,6 +246,18 @@ body {
     object-fit: contain;
     user-select: none;
 }
+
+/* Áreas clicables sobre los datos impresos en la página 01. */
+.page-contact-link {
+    position: absolute;
+    z-index: 4;
+    display: block;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.page-contact-link--email { left: 48%; top: 29%; width: 33%; height: 8%; }
+.page-contact-link--linkedin { left: 48%; top: 40.5%; width: 46%; height: 8.5%; }
+.page-contact-link:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
 
 /* Carrusel integrado en la franja fotográfica de la página 16. */
 .plaza-carousel {
@@ -453,6 +470,56 @@ body {
 }
 .plans-switch .round-button:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
 
+/* Pista dibujada a mano sobre la mesa: "¡cambia de plano!" con flecha hacia los botones. */
+.plans-hint {
+    position: absolute;
+    z-index: 20;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    color: #fff;
+    font: 400 clamp(20px, 2.1vw, 34px)/1 "Architects Daughter", "Comic Sans MS", cursive;
+    white-space: nowrap;
+    /* El extremo de la flecha cae sobre el borde derecho de los botones. */
+    transform: translate(-0.3em, calc(-100% - 6px));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease, visibility 0s 200ms;
+    pointer-events: none;
+}
+.plans-hint span {
+    margin-bottom: 1.5em;
+    transform: rotate(-5deg);
+    transform-origin: left bottom;
+}
+.plans-hint svg {
+    width: 2.2em;
+    height: 1.9em;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.plans-hint path {
+    stroke-dasharray: 120;
+    stroke-dashoffset: 120;
+}
+.plans-hint.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 200ms ease;
+}
+.plans-hint.is-visible .plans-hint-line { animation: hint-draw 350ms ease-out forwards; }
+.plans-hint.is-visible .plans-hint-head { animation: hint-draw 180ms 320ms ease-out forwards; }
+.plans-hint.is-visible span { animation: hint-wiggle 2.6s 600ms ease-in-out infinite; }
+@keyframes hint-draw { to { stroke-dashoffset: 0; } }
+@keyframes hint-wiggle {
+    0%, 100% { transform: rotate(-5deg) translateY(0); }
+    50% { transform: rotate(-7deg) translateY(-3px); }
+}
+
 /* Secuencia de la volumetría en la página 14. */
 .volume-sequence {
     position: absolute;
@@ -523,3 +590,328 @@ body {
     .page .casita-level { transition: none; }
 }
 
+
+/* Contact details behind the back cover. */
+.book-contact {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(26px, 4vw, 54px);
+    padding: clamp(24px, 5vw, 72px);
+    color: #f3f0ea;
+    opacity: 0;
+    transform: translateY(16px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 850ms ease, transform 850ms cubic-bezier(.2, .7, .2, 1), visibility 0s linear 850ms;
+}
+.book-contact.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+}
+.book-contact__item { display: grid; gap: 5px; }
+.book-contact__item > span {
+    color: #9f9a96;
+    font: italic clamp(12px, 1.1vw, 16px) Georgia, 'Times New Roman', serif;
+}
+.book-contact a {
+    width: fit-content;
+    max-width: 100%;
+    color: #f3f0ea;
+    font: clamp(16px, 1.5vw, 22px) Georgia, 'Times New Roman', serif;
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    touch-action: manipulation;
+}
+.book-contact a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.book-contact a:focus-visible { outline: 2px solid #f3f0ea; outline-offset: 4px; }
+.book-contact a span { margin-left: .45em; font-family: Arial, sans-serif; }
+@media (max-width: 900px) {
+    .book-contact {
+        left: 0;
+        width: 100%;
+        background: rgba(13, 13, 14, .94);
+        gap: 20px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .book-contact { transition: none; transform: none; }
+}
+
+/* ======== ESCENA DE ENTRADA (libro cerrado en 3D con CSS) ======== */
+
+body.intro-active { overflow: hidden; }
+.book-viewport { transition: opacity 500ms ease; }
+body.intro-active .book-viewport { opacity: 0; }
+
+.book-intro {
+    --book-w: min(46vw, 62vh, 620px);
+    --book-h: calc(var(--book-w) * 2977 / 4210);
+    --book-t: calc(var(--book-w) * 0.014);
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(28px, 6vh, 64px);
+    background: transparent;
+    transition: opacity 700ms ease;
+}
+/* Vetas de la mesa inclinadas, como en una vista en perspectiva. */
+/* La mesa queda también detrás del libro abierto. */
+body::before {
+    content: "";
+    position: fixed;
+    inset: -30%;
+    z-index: 0;
+    background:
+        repeating-linear-gradient(-28deg, transparent 0 46px, rgba(0, 0, 0, 0.18) 46px 48px, transparent 48px 120px),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.09' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: auto, 600px 600px;
+    transition: opacity 500ms ease;
+    pointer-events: none;
+}
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 60% 55% at 50% 42%, rgba(255, 240, 230, 0.10), transparent 70%),
+        radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.75) 100%);
+    transition: opacity 500ms ease;
+    pointer-events: none;
+}
+
+.intro-scene {
+    position: relative;
+    z-index: 1;
+    width: var(--book-w);
+    height: var(--book-h);
+    perspective: 1800px;
+    perspective-origin: 50% 20%;
+}
+.intro-book-pos {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 1300ms cubic-bezier(0.65, 0, 0.25, 1);
+}
+.intro-book {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: rotateX(54deg) rotateZ(-26deg);
+    transition: transform 1300ms cubic-bezier(0.65, 0, 0.25, 1);
+    animation: intro-float 6s ease-in-out infinite;
+}
+@keyframes intro-float {
+    0%, 100% { translate: 0 0 0; }
+    50% { translate: 0 0 10px; }
+}
+
+.intro-face {
+    position: absolute;
+    backface-visibility: hidden;
+}
+.intro-back {
+    inset: 0;
+    border-radius: 3px 10px 10px 3px;
+    background: #5c1d1a;
+}
+.intro-cover {
+    inset: 0;
+    transform: translateZ(var(--book-t));
+    border-radius: 3px 10px 10px 3px;
+    overflow: hidden;
+    background: #762623;
+}
+.intro-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* Lomo y brillo que recorre la tapa. */
+.intro-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.08) 1.5%, transparent 4%);
+    z-index: 1;
+}
+.intro-cover::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    z-index: 1;
+    background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.16) 50%, transparent 60%);
+    animation: intro-sheen 7s ease-in-out infinite;
+}
+@keyframes intro-sheen {
+    0%, 55% { transform: translateX(-60%); }
+    100% { transform: translateX(60%); }
+}
+
+/* Cantos: tapa roja fina, bloque de hojas y contratapa roja fina. */
+.intro-edge {
+    --cover: 18%;
+    --pages: repeating-linear-gradient(var(--dir), #f3ede4 0 1px, #cfc6ba 1px 2px);
+    background:
+        linear-gradient(var(--dir), #5c1d1a 0 var(--cover), transparent var(--cover) calc(100% - var(--cover)), #4a1715 calc(100% - var(--cover))),
+        var(--pages);
+}
+.intro-edge--bottom,
+.intro-edge--top {
+    --dir: to bottom;
+    left: 0;
+    width: calc(100% - 8px);
+    height: var(--book-t);
+}
+.intro-edge--bottom {
+    top: 100%;
+    transform-origin: top center;
+    transform: translateZ(var(--book-t)) rotateX(-90deg);
+}
+.intro-edge--top {
+    bottom: 100%;
+    transform-origin: bottom center;
+    transform: translateZ(var(--book-t)) rotateX(90deg);
+}
+.intro-edge--right {
+    --dir: to right;
+    top: 8px;
+    left: 100%;
+    width: var(--book-t);
+    height: calc(100% - 16px);
+    transform-origin: left center;
+    transform: translateZ(var(--book-t)) rotateY(90deg);
+}
+.intro-shadow {
+    position: absolute;
+    inset: 4% 2% -2% 4%;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.65);
+    filter: blur(18px);
+    transform: translateZ(-2px);
+}
+
+/* Botón con un óvalo trazado a mano. */
+.intro-open {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 34px;
+    border: 0;
+    background: none;
+    color: #f3ede4;
+    font: 600 15px/1 Georgia, "Times New Roman", serif;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: opacity 400ms ease;
+}
+.intro-open-ring {
+    position: absolute;
+    inset: -6px -14px;
+    width: calc(100% + 28px);
+    height: calc(100% + 12px);
+    fill: none;
+    stroke: rgba(243, 237, 228, 0.55);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    transition: stroke 250ms ease;
+}
+.intro-open-ring path + path { stroke: rgba(243, 237, 228, 0.25); }
+.intro-open:hover .intro-open-ring,
+.intro-open:focus-visible .intro-open-ring { stroke: #f3ede4; }
+.intro-open:focus-visible { outline: none; }
+.intro-open-icon {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 700px) {
+    .book-intro { --book-w: min(80vw, 62vh); }
+}
+
+/* Al abrir: el libro se endereza y va al lugar de la portada real. */
+.book-intro.is-opening .intro-open { opacity: 0; }
+.book-intro.is-opening .intro-book { animation: none; transform: none; }
+.book-intro.is-opening .intro-shadow { opacity: 0.6; transition: opacity 900ms ease; }
+.book-intro.is-leaving { opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .intro-book,
+    .intro-cover::after { animation: none; }
+    .intro-book-pos,
+    .intro-book { transition-duration: 1ms; }
+}
+
+/* ======== SALTO RÁPIDO: varias hojas pasan a la vez sobre el lomo ======== */
+.riffle {
+    position: absolute;
+    z-index: 5000;
+    perspective: 2200px;
+    transform-style: preserve-3d;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+}
+.riffle.is-done { opacity: 0; }
+.riffle-sheet {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+.riffle-face,
+.riffle-base {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    overflow: hidden;
+    backface-visibility: hidden;
+}
+.riffle-base {
+    inset: auto;
+    top: 0;
+    height: 100%;
+}
+.riffle-face--back { transform: rotateY(180deg); }
+.riffle-face img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* Sombra en el doblez para que se lea el volumen de cada hoja. */
+.riffle-sheet .riffle-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.18), transparent 12%);
+}
+.riffle-sheet .riffle-face--back::after {
+    background: linear-gradient(270deg, rgba(0, 0, 0, 0.18), transparent 12%);
+}
