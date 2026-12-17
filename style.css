@@ -393,9 +393,10 @@ body {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-.round-button:hover { background: #333; color: #fff; }
+.round-button:hover { background: #eee; }
+.round-button[aria-pressed="true"] { background: #333; color: #fff; }
 .volume-replay { border-color: #a54119; color: #893717; }
-.volume-replay:hover { background: #a54119; color: #fff; }
+.volume-replay:hover { background: #f6e6df; }
 .casita-view-toggle[hidden] { display: none; }
 .casita-view-toggle:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
 

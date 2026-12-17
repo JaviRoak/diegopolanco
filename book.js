@@ -25,58 +25,38 @@ $(function () {
   if (casitaSequence) {
     const viewToggle = casitaSequence.querySelector('.casita-view-toggle');
     let wasVisible = false;
-    let timers = [];
 
-    function clearCasitaTimers() {
-      timers.forEach(function (timer) { window.clearTimeout(timer); });
-      timers = [];
-    }
-
-    function showCasitaStep(step, showControl) {
+    // Empieza cerrada; el ojito abre o cierra todos los niveles a la vez.
+    function showCasitaStep(step) {
       casitaSequence.dataset.step = String(step);
-      viewToggle.hidden = !showControl;
-      const label = step === 2 ? 'Ver casa' : 'Ver niveles';
+      const open = step === 2;
+      viewToggle.hidden = false;
+      viewToggle.setAttribute('aria-pressed', String(open));
+      const label = open ? 'Ver casa' : 'Ver niveles';
       viewToggle.setAttribute('aria-label', label);
       viewToggle.title = label;
     }
 
-    function playCasitaSequence() {
-      clearCasitaTimers();
+    function resetCasita() {
       casitaSequence.classList.add('is-resetting');
-      showCasitaStep(0, false);
+      showCasitaStep(0);
       casitaSequence.getBoundingClientRect();
       requestAnimationFrame(function () { casitaSequence.classList.remove('is-resetting'); });
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const liftRoofAt = reducedMotion ? 250 : 1200;
-      const separateFloorsAt = liftRoofAt + (reducedMotion ? 80 : 1200);
-      timers.push(window.setTimeout(function () { showCasitaStep(1, false); }, liftRoofAt));
-      timers.push(window.setTimeout(function () { showCasitaStep(2, true); }, separateFloorsAt));
     }
 
     viewToggle.addEventListener('click', function () {
-      clearCasitaTimers();
-      if (casitaSequence.dataset.step === '2') {
-        showCasitaStep(0, true);
-      } else {
-        showCasitaStep(1, false);
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        timers.push(window.setTimeout(function () { showCasitaStep(2, true); }, reducedMotion ? 80 : 1200));
-      }
+      showCasitaStep(casitaSequence.dataset.step === '2' ? 0 : 2);
     });
     ['pointerdown', 'mousedown', 'touchstart', 'click'].forEach(function (eventName) {
       viewToggle.addEventListener(eventName, function (event) { event.stopPropagation(); });
     });
-    showCasitaStep(0, false);
+    showCasitaStep(0);
 
     syncCasitaSequence = function () {
       const visible = !document.hidden && book.turn('view').includes(11);
       if (visible === wasVisible) return;
       wasVisible = visible;
-      if (visible) playCasitaSequence();
-      else {
-        clearCasitaTimers();
-        showCasitaStep(0, false);
-      }
+      resetCasita();
     };
   }
 
