@@ -361,22 +361,41 @@ body {
 .page .casita-level--roof { top: 39.24%; left: -0.4%; height: 25.71%; transform: rotate(-0.61deg); }
 .casita-sequence[data-step="1"] .casita-level--roof,
 .casita-sequence[data-step="2"] .casita-level--roof { top: 16%; left: 0; transform: none; }
-.casita-sequence[data-step="2"] .casita-level--upper { top: 29%; left: 0; transform: none; }
+.casita-sequence[data-step="2"] .casita-level--roof { top: 3%; }
+.casita-sequence[data-step="2"] .casita-level--upper { top: 25%; left: 0; transform: none; }
+.casita-sequence[data-step="2"] .casita-level--base { top: 50%; }
 .casita-sequence.is-resetting .casita-level { transition: none; }
 
-.casita-view-toggle {
+/* Botones circulares con ícono (casa y volumetría). */
+.round-button {
     position: absolute;
-    z-index: 2;
+    z-index: 3;
     right: 0;
     bottom: 0;
-    padding: 5px 8px;
+    display: grid;
+    place-items: center;
+    width: clamp(28px, 2.6vw, 38px);
+    aspect-ratio: 1;
+    padding: 0;
     border: 1px solid #555;
-    border-radius: 4px;
+    border-radius: 50%;
     background: #fff;
     color: #333;
-    font: 600 clamp(10px, 1vw, 14px) Arial, sans-serif;
     cursor: pointer;
+    transition: background 200ms ease, color 200ms ease;
 }
+.round-button svg {
+    width: 58%;
+    height: 58%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.round-button:hover { background: #333; color: #fff; }
+.volume-replay { border-color: #a54119; color: #893717; }
+.volume-replay:hover { background: #a54119; color: #fff; }
 .casita-view-toggle[hidden] { display: none; }
 .casita-view-toggle:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
 
@@ -442,19 +461,6 @@ body {
 
 .volume-replay:focus-visible { outline: 2px solid #a54119; outline-offset: 2px; }
 
-.volume-replay {
-    position: absolute;
-    z-index: 3;
-    right: 0;
-    bottom: 0;
-    padding: 5px 8px;
-    border: 1px solid #a54119;
-    border-radius: 4px;
-    background: #fff;
-    color: #893717;
-    font: 600 clamp(10px, 1vw, 14px) Arial, sans-serif;
-    cursor: pointer;
-}
 .volume-replay[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {

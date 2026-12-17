@@ -35,7 +35,9 @@ $(function () {
     function showCasitaStep(step, showControl) {
       casitaSequence.dataset.step = String(step);
       viewToggle.hidden = !showControl;
-      viewToggle.textContent = step === 2 ? 'Ver casa' : 'Ver niveles';
+      const label = step === 2 ? 'Ver casa' : 'Ver niveles';
+      viewToggle.setAttribute('aria-label', label);
+      viewToggle.title = label;
     }
 
     function playCasitaSequence() {
