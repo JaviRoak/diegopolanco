@@ -1,0 +1,525 @@
+/* ======== CONFIGURACIÓN GENERAL ======== */
+
+body {
+    margin: 0;
+    background: #e5e5e5;          /* gris claro como el mockup */
+    font-family: Arial, sans-serif;
+}
+
+/* Contener las capas del giro en la pantalla, no en el borde del papel.
+   La altura puede crecer si los controles necesitan más espacio en móvil. */
+.book-viewport {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    min-height: 100dvh;
+    overflow: clip;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ======== CONTENEDOR DEL LIBRO ======== */
+
+#magazine {
+    width: 1400px;
+    height: 500px;
+    background: #99999900;
+    position: relative;
+    flex-shrink: 0;
+    /* Permitir que el papel plegado sobresalga del borde del libro. */
+    overflow: visible;
+}
+
+.book-reader {
+    width: min(100%, 1760px);
+    min-width: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) 64px;
+    grid-template-areas: "previous stage next" ". pagination .";
+    align-items: center;
+    column-gap: clamp(12px, 2vw, 32px);
+    row-gap: 20px;
+}
+
+.book-stage {
+    grid-area: stage;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 8192 / 2896;
+}
+
+.book-arrow--previous { grid-area: previous; }
+.book-arrow--next { grid-area: next; }
+
+.book-arrow {
+    position: relative;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 52px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #555;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color 180ms, background 180ms, opacity 180ms;
+}
+
+.book-arrow svg {
+    width: 56px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.book-arrow:hover:not(:disabled) { background: #ffffff80; color: #111; }
+.book-arrow:disabled { opacity: 0.2; cursor: default; }
+.book-arrow:focus-visible, .book-dot:focus-visible { outline: 2px solid #555; outline-offset: 4px; }
+
+.book-pagination {
+    grid-area: pagination;
+    min-width: 0;
+    display: flex;
+    justify-content: flex-start;
+    width: max-content;
+    max-width: 100%;
+    justify-self: center;
+    box-sizing: border-box;
+    padding: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    gap: 4px;
+    position: relative;
+    z-index: 10;
+}
+
+.book-pagination::-webkit-scrollbar { display: none; }
+
+.book-dot {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.book-dot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #aaa;
+    transition: transform 220ms, background 220ms, box-shadow 220ms;
+}
+
+.book-dot:hover::before { background: #666; }
+.book-dot[aria-current="page"]::before {
+    background: #444;
+    transform: scale(1.5);
+    box-shadow: 0 0 0 3px #44444418;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 900px) {
+    .book-reader {
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        grid-template-areas: "stage stage stage" "previous pagination next";
+        padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        column-gap: 8px;
+        row-gap: 12px;
+    }
+    .book-stage { aspect-ratio: 4096 / 2896; }
+    .book-arrow { width: 44px; height: 44px; }
+    .book-arrow svg { width: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-arrow, .book-dot::before { transition: none; }
+}
+
+
+/* ======== PÁGINAS ======== */
+
+.page {
+    background: #ffffff;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+
+    /* contenido centrado mientras pruebas */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 22px;
+    color: #999;
+    position: relative;           /* para pseudo-elementos si los usas */
+}
+
+/* Encabezado arriba */
+.page-header {
+    position: absolute;
+    top: 20px;
+    left: 60px;
+    right: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #b0b0b0;
+}
+
+.page-body {
+    margin-top: 60px;
+    width: 100%;
+    height: calc(100% - 60px);
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #999;
+}
+
+/* Sombra del lomo, continua también sobre los elementos de cada página. */
+.page.even::after,
+.page.odd::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    bottom: 0;
+    width: 30px;
+    pointer-events: none;
+}
+
+.page.even::after {
+    right: 0;
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.096), rgba(0, 0, 0, 0));
+}
+
+.page.odd::before {
+    left: 0;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0));
+}
+
+/* Cuando pongas imágenes a página completa */
+.page img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+}
+
+/* Carrusel integrado en la franja fotográfica de la página 16. */
+.plaza-carousel {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 51%;
+    overflow: hidden;
+    background: #fff;
+}
+
+.plaza-track {
+    display: flex;
+    width: 400%;
+    height: 100%;
+    animation: plaza-scroll 32s linear infinite;
+}
+
+.plaza-carousel.is-paused .plaza-track { animation-play-state: paused; }
+
+@keyframes plaza-scroll {
+    to { transform: translateX(-50%); }
+}
+
+.plaza-slide {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 0 0 25%;
+    min-width: 0;
+    height: 100%;
+    background: #fff;
+}
+
+.plaza-slide img,
+.page .plaza-slide img {
+    width: 100%;
+    height: 78%;
+    min-width: 0;
+    min-height: 0;
+    align-self: center;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plaza-track { animation: none; }
+}
+
+/* Carrusel vertical de la columna fotográfica de la página 18. */
+.office-carousel {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    width: 49%;
+    height: 100%;
+    overflow: hidden;
+    background: #fff;
+    pointer-events: none;
+}
+
+.office-track {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 700%;
+    animation: office-scroll 56s linear infinite;
+}
+
+.office-carousel.is-paused .office-track { animation-play-state: paused; }
+
+@keyframes office-scroll {
+    to { transform: translateY(-50%); }
+}
+
+.office-slide {
+    flex: 0 0 calc(100% / 14);
+    min-height: 0;
+    width: 100%;
+}
+
+.page .office-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .office-track { animation: none; }
+}
+
+/* Despiece animado de Casa Chavez en la página 10. */
+.casita-sequence {
+    position: absolute;
+    z-index: 2;
+    top: 3%;
+    left: 3%;
+    width: 44%;
+    height: 91%;
+    overflow: hidden;
+    background: #fff;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 100%, 50% 96%, 0 96%);
+}
+
+.page .casita-level {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    width: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    transition: top 1100ms ease, height 1100ms ease, left 1100ms ease, transform 1100ms ease;
+}
+.page .casita-level--base { top: 43%; height: 39%; }
+.page .casita-level--upper { top: 41.25%; left: 0.52%; height: 28.52%; transform: rotate(1.35deg); }
+.page .casita-level--roof { top: 39.24%; left: -0.4%; height: 25.71%; transform: rotate(-0.61deg); }
+.casita-sequence[data-step="1"] .casita-level--roof,
+.casita-sequence[data-step="2"] .casita-level--roof { top: 16%; left: 0; transform: none; }
+.casita-sequence[data-step="2"] .casita-level--roof { top: 3%; }
+.casita-sequence[data-step="2"] .casita-level--upper { top: 25%; left: 0; transform: none; }
+.casita-sequence[data-step="2"] .casita-level--base { top: 50%; }
+.casita-sequence.is-resetting .casita-level { transition: none; }
+
+/* Botones circulares con ícono (casa y volumetría). */
+.round-button {
+    position: absolute;
+    z-index: 3;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: clamp(28px, 2.6vw, 38px);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid #555;
+    border-radius: 50%;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+    transition: background 200ms ease, color 200ms ease;
+}
+.round-button svg {
+    width: 58%;
+    height: 58%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.round-button:hover { background: #eee; }
+.round-button[aria-pressed="true"] { background: #333; color: #fff; }
+.volume-replay { border-color: #a54119; color: #893717; }
+.volume-replay:hover { background: #f6e6df; }
+.casita-view-toggle[hidden] { display: none; }
+.casita-view-toggle:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
+
+/* Vistas de las plantas en la página 11 (eléctrica, estructural, hidráulica). */
+.plans-sequence {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    container-type: inline-size;
+    pointer-events: none;
+}
+.page .plans-view {
+    position: absolute;
+    left: 4.584%;
+    top: 9.439%;
+    width: 67.1%;
+    height: auto;
+    opacity: 0;
+    transition: opacity 350ms ease;
+}
+.plans-sequence[data-view="electrica"] .plans-view[data-view="electrica"],
+.plans-sequence[data-view="estructural"] .plans-view[data-view="estructural"],
+.plans-sequence[data-view="hidraulica"] .plans-view[data-view="hidraulica"] { opacity: 1; }
+.plans-title {
+    position: absolute;
+    left: 4.5%;
+    top: 7.05%;
+    width: 24%;
+    height: 2.5%;
+    margin: 0;
+    padding-left: 0.6%;
+    box-sizing: border-box;
+    background: #fff;
+    color: #58595b;
+    font: 700 1.3cqw/1 Arial, Helvetica, sans-serif;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+}
+.plans-sequence[data-view="acabados"] .plans-title { visibility: hidden; }
+.plans-switch {
+    position: absolute;
+    left: 29.5%;
+    top: 8.1%;
+    transform: translateY(-50%);
+    display: flex;
+    gap: 0.6cqw;
+    pointer-events: auto;
+}
+.plans-switch .round-button {
+    position: static;
+    width: 2.1cqw;
+    min-width: 22px;
+}
+.plans-switch .round-button:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
+
+/* Secuencia de la volumetría en la página 14. */
+.volume-sequence {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 51%;
+    width: 42%;
+    height: 93%;
+    background: #fff;
+    overflow: hidden;
+}
+
+.page .volume-image {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    transition: top 950ms ease, height 950ms ease, opacity 650ms ease;
+}
+
+.page .volume-image--one { top: 36%; height: 27%; }
+.page .volume-image--two { top: 55%; height: 21%; opacity: 0; }
+.page .volume-image--three { top: 58%; height: 39%; opacity: 0; }
+
+.volume-sequence[data-step="moving"] .volume-image--one,
+.volume-sequence[data-step="1"] .volume-image--one { top: 24%; height: 20%; }
+.volume-sequence[data-step="moving-final"] .volume-image--one,
+.volume-sequence[data-step="2"] .volume-image--one { top: 2%; height: 20%; }
+.volume-sequence[data-step="1"] .volume-image--two { opacity: 1; }
+.volume-sequence[data-step="moving-final"] .volume-image--two,
+.volume-sequence[data-step="2"] .volume-image--two { top: 31%; opacity: 1; }
+.volume-sequence[data-step="2"] .volume-image--three { opacity: 1; }
+
+.volume-arrow {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    width: 8%;
+    min-width: 20px;
+    max-width: 32px;
+    aspect-ratio: 40 / 56;
+    transform: translateX(-50%);
+    fill: #a54119;
+    opacity: 0;
+    pointer-events: none;
+    transition: top 950ms ease, opacity 300ms ease;
+}
+.volume-arrow svg { display: block; width: 100%; height: 100%; }
+.volume-arrow--first { top: 47%; }
+.volume-arrow--second { top: 52%; }
+.volume-sequence[data-step="1"] .volume-arrow--first,
+.volume-sequence[data-step="moving-final"] .volume-arrow--first,
+.volume-sequence[data-step="2"] .volume-arrow { opacity: 1; transition-delay: 0ms, 80ms; }
+.volume-sequence[data-step="moving-final"] .volume-arrow--first,
+.volume-sequence[data-step="2"] .volume-arrow--first { top: 23%; }
+
+.volume-sequence.is-resetting .volume-image,
+.volume-sequence.is-resetting .volume-arrow { transition: none; }
+
+.volume-replay:focus-visible { outline: 2px solid #a54119; outline-offset: 2px; }
+
+.volume-replay[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .page .volume-image,
+    .volume-arrow,
+    .page .casita-level { transition: none; }
+}
+
