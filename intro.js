@@ -1,6 +1,18 @@
 // Escena de entrada: el portafolio cerrado se endereza y se coloca
 // exactamente donde está la portada del libro real, luego se abre.
 (function () {
+  // Aviso de girar el teléfono: se puede descartar para seguir en vertical.
+  const rotateSkip = document.querySelector('.rotate-skip');
+  if (rotateSkip) {
+    if (sessionStorage.getItem('allow-portrait')) document.documentElement.classList.add('allow-portrait');
+    rotateSkip.addEventListener('click', function () {
+      document.documentElement.classList.add('allow-portrait');
+      sessionStorage.setItem('allow-portrait', '1');
+    });
+  }
+})();
+
+(function () {
   const intro = document.querySelector('.book-intro');
   if (!intro) return;
   const openButton = intro.querySelector('.intro-open');

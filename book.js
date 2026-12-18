@@ -33,7 +33,8 @@ $(function () {
   const preloadedPages = new Set();
   const pageAspectRatio = 4210 / 2977;
   const transitionDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200;
-  const compactLayout = window.matchMedia('(max-width: 900px)');
+  // Una sola página solo en pantallas angostas en vertical; en horizontal, siempre las dos.
+  const compactLayout = window.matchMedia('(max-width: 900px) and (orientation: portrait)');
   let stops = [];
   const plazaCarousel = document.querySelector('.plaza-carousel');
   const officeCarousel = document.querySelector('.office-carousel');

@@ -153,7 +153,7 @@ body {
     border: 0;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px) and (orientation: portrait) {
     .book-reader {
         grid-template-columns: 44px minmax(0, 1fr) 44px;
         grid-template-areas: "stage stage stage" "previous pagination next";
@@ -637,7 +637,7 @@ body {
 .book-contact a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .book-contact a:focus-visible { outline: 2px solid #f3f0ea; outline-offset: 4px; }
 .book-contact a span { margin-left: .45em; font-family: Arial, sans-serif; }
-@media (max-width: 900px) {
+@media (max-width: 900px) and (orientation: portrait) {
     .book-contact {
         left: 0;
         width: 100%;
@@ -914,4 +914,90 @@ body::after {
 }
 .riffle-sheet .riffle-face--back::after {
     background: linear-gradient(270deg, rgba(0, 0, 0, 0.18), transparent 12%);
+}
+
+/* ======== TELÉFONO EN HORIZONTAL: dos páginas con controles compactos ======== */
+@media (orientation: landscape) and (max-height: 520px) {
+    .book-reader {
+        grid-template-columns: 40px minmax(0, 1fr) 40px;
+        padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+        column-gap: 6px;
+        row-gap: 2px;
+    }
+    .book-arrow { width: 40px; height: 40px; }
+    .book-arrow svg { width: 34px; }
+    .book-dot { flex-basis: 26px; width: 26px; height: 30px; }
+    .book-dot::before { width: 6px; height: 6px; }
+    .book-pagination { padding: 0 6px; }
+    .plans-hint { font-size: 15px; }
+    .plans-hint span { margin-bottom: 0.7em; }
+    .plans-hint svg { width: 1.8em; height: 1.4em; }
+}
+
+/* ======== TELÉFONO EN VERTICAL: pedir que lo gire ======== */
+.rotate-prompt {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 32px;
+    text-align: center;
+    color: #f3ede4;
+    background:
+        radial-gradient(ellipse 70% 50% at 50% 45%, rgba(255, 240, 230, 0.08), transparent 70%),
+        #161011;
+}
+@media (orientation: portrait) and (max-width: 1024px) and (pointer: coarse) {
+    html:not(.allow-portrait) .rotate-prompt { display: flex; }
+    html:not(.allow-portrait) body { overflow: hidden; }
+}
+.rotate-phone {
+    width: 96px;
+    height: 96px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.rotate-phone-body,
+.rotate-phone-notch {
+    transform-origin: 32px 28px;
+    animation: rotate-phone 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.rotate-arrow { opacity: 0.55; }
+@keyframes rotate-phone {
+    0%, 20% { transform: rotate(0deg); }
+    55%, 80% { transform: rotate(-90deg); }
+    100% { transform: rotate(0deg); }
+}
+.rotate-title {
+    margin: 6px 0 0;
+    font: 400 26px/1.1 "Architects Daughter", "Comic Sans MS", cursive;
+}
+.rotate-text {
+    margin: 0;
+    max-width: 260px;
+    font: 15px/1.45 Georgia, "Times New Roman", serif;
+    color: rgba(243, 237, 228, 0.7);
+}
+.rotate-skip {
+    margin-top: 18px;
+    padding: 10px 14px;
+    border: 0;
+    background: none;
+    color: rgba(243, 237, 228, 0.55);
+    font: 13px Georgia, "Times New Roman", serif;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+.rotate-skip:focus-visible { outline: 2px solid #f3ede4; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+    .rotate-phone-body,
+    .rotate-phone-notch { animation: none; transform: rotate(-90deg); }
 }
