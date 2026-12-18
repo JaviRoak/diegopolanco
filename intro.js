@@ -4,11 +4,15 @@
   // Aviso de girar el teléfono: se puede descartar para seguir en vertical.
   const rotateSkip = document.querySelector('.rotate-skip');
   if (rotateSkip) {
-    if (sessionStorage.getItem('allow-portrait')) document.documentElement.classList.add('allow-portrait');
-    rotateSkip.addEventListener('click', function () {
+    let rotateTimer;
+    function dismissRotatePrompt() {
+      window.clearTimeout(rotateTimer);
       document.documentElement.classList.add('allow-portrait');
       sessionStorage.setItem('allow-portrait', '1');
-    });
+    }
+    if (sessionStorage.getItem('allow-portrait')) dismissRotatePrompt();
+    else rotateTimer = window.setTimeout(dismissRotatePrompt, 5000);
+    rotateSkip.addEventListener('click', dismissRotatePrompt);
   }
 })();
 
