@@ -52,6 +52,7 @@ body {
     position: relative;
     display: flex;
     justify-content: center;
+    width: 100%;
     min-width: 0;
     height: auto;
     aspect-ratio: 8192 / 2896;
@@ -160,6 +161,8 @@ body {
         padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
         column-gap: 8px;
         row-gap: 12px;
+        /* La fila de controles no debe desplazar la página del centro visible. */
+        transform: translateY(clamp(0px, calc((100dvh - 100%) / 2), 34px));
     }
     .book-stage { aspect-ratio: 4096 / 2896; }
     .book-arrow { width: 44px; height: 44px; }
@@ -956,17 +959,17 @@ body::after {
     html:not(.allow-portrait) body { overflow: hidden; }
 }
 .rotate-phone {
-    width: 96px;
-    height: 96px;
+    width: 112px;
+    height: 112px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-.rotate-phone-body,
-.rotate-phone-notch {
-    transform-origin: 32px 28px;
+.rotate-phone-device {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
     animation: rotate-phone 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 .rotate-arrow { opacity: 0.55; }
@@ -998,6 +1001,5 @@ body::after {
 }
 .rotate-skip:focus-visible { outline: 2px solid #f3ede4; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-    .rotate-phone-body,
-    .rotate-phone-notch { animation: none; transform: rotate(-90deg); }
+    .rotate-phone-device { animation: none; transform: rotate(-90deg); }
 }

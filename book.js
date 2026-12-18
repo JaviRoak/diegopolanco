@@ -565,6 +565,8 @@ $(function () {
     });
   }
   window.addEventListener('resize', scheduleResize);
+  window.addEventListener('orientationchange', scheduleResize);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleResize);
   compactLayout.addEventListener('change', scheduleResize);
   // También responder a cambios del contenedor sin interrumpir giros innecesariamente.
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(scheduleResize).observe(stage);
